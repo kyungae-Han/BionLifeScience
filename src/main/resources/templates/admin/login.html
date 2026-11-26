@@ -79,8 +79,8 @@
             <form class="form-login" th:action="@{/memberLogin}" method="POST">
                 <h2 class="form-login-heading">관리자로그인</h2>
                 <div class="login-wrap">
-                    <input type="text" name="username" class="form-control" required="required" placeholder="아이디를 입력 해 주세요." autofocus>
-                    <input type="password" class="form-control" name="password" required="required" placeholder="비밀번호를 입력 해 주세요.">
+                    <input type="text" name="username" class="form-control" required="required" placeholder="아이디를 입력 해 주세요." autocomplete="username" autofocus>
+                    <input type="password" class="form-control" name="password" required="required" placeholder="비밀번호를 입력 해 주세요." autocomplete="current-password">
                     <button class="btn btn-theme btn-block" type="submit"><i class="fa fa-lock"></i>로그인</button>
                     <div class="alert alert-danger" role="alert" th:if="${param.error}">
 			    		<p th:text="${param.exception}"># 없는 계정 입니다.</p>

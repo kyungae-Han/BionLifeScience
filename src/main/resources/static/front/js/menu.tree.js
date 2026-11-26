@@ -1,6 +1,5 @@
 /*<![CDATA[*/
 (function () {
-  // ===== 0) 서버 템플릿에서 주입 (없으면 null)
   var menuList = /*[[${menuList}]]*/ null;
 
   // ===== 1) 유틸: 안전 로그
@@ -261,11 +260,9 @@
     return $.ajax({ url: '/api/product/productList', data: { smallSortId } });
   }
 
-  // ===== 6) 초기화: menuList가 있으면 즉시 트리화, 없으면 개별 호출(옵션)
   let TREE = null;
 
   function hydrateFromServerListsIfNeeded() {
-    // 서버에서 한 번에 menuList를 주지 않는 페이지라면
     // 필요한 조합을 여기서 모아 트리 구성 가능(예: Promise.all로 합치기)
     // 현재는 샘플로 대분류 2개만 미리 로드해두는 형태. 필요 시 확장하세요.
     return $.when(getBigSortList(), getBrandList())
@@ -290,14 +287,12 @@
   }
 
   if (!menuList) {
-    //log('menuList 데이터가 없습니다. (AJAX로 부분 하이드레이션 진행 가능)');
     hydrateFromServerListsIfNeeded();
   } else {
     TREE = buildTrees(menuList);
     //printTrees(TREE);
   }
 
-  // ===== 7) 전역 디버그 노출 (개발 중 편의)
   window.MENU_DEBUG = {
     TREE: () => TREE,
     API,

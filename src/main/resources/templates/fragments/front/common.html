@@ -3,19 +3,9 @@
 
 
 <head th:fragment="headSrc(title)">
-<!-- ⚠️ http 로 들어오면 https 로 보낸다. 지우지 말 것.
-     카페24 자바호스팅은 앞단 nginx 가 TLS 를 끊고 톰캣에는 http 로만 넘긴다.
-     그래서 톰캣(스프링 필터)에서는 돌려보낼 수 없다. 카페24 공식 안내도
-     "Tomcat 에서 리다이렉트를 시도하면 헤더와 충돌해 무한 루프가 난다,
-      HTTPS 강제 접속은 소스 내부의 자바스크립트로 처리해야 한다" 고 못박고 있다.
-     (help.cafe24.com - Tomcat 서비스의 리다이렉트 설정은 어떻게 하나요?)
-
-     <head> 맨 앞에 인라인으로 둔다. 외부 파일로 빼면 그 파일을 받는 동안
-     http 페이지가 먼저 그려진다. 로컬 개발 서버는 건드리지 않는다. -->
 <script>
 (function () {
 	if (location.protocol !== 'http:') { return; }
-	// 포트를 지정해 띄운 곳은 개발용으로 보고 그냥 둔다
 	if (location.port && location.port !== '80') { return; }
 	var h = location.hostname;
 	if (h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === ''
@@ -24,7 +14,6 @@
 			|| /^10\./.test(h)
 			|| /^192\.168\./.test(h)
 			|| /^172\.(1[6-9]|2[0-9]|3[01])\./.test(h)) { return; }
-	// replace 를 쓴다. 뒤로가기로 http 로 되돌아가지 않게 한다
 	location.replace('https://' + h + location.pathname + location.search + location.hash);
 })();
 </script>
@@ -36,7 +25,6 @@
 
 <link rel="canonical" th:href="${canonicalUrl}" href="https://bionlifescience.com/" />
 <meta name="description" th:content="${metaDescription} ?: #{site.description}" content="BION Life Science — 연구자와 함께 성장하는 바이온의 브랜드 포털" />
-<!-- 검색 키워드. 값을 내려주는 화면에서만 나간다 (제품 상세) -->
 <meta name="keywords" th:if="${not #strings.isEmpty(metaKeywords)}" th:content="${metaKeywords}" />
 
 <meta property="og:type" content="website">
@@ -69,7 +57,6 @@
 <!-- <script src="https://kit.fontawesome.com/e5334cc6a1.js" crossorigin="anonymous"></script> -->
 <link rel="stylesheet" href="/front/timeline.css">
 <link rel="shortcut icon" href="/front/image/logo/favicon.ico">
-<link rel="stylesheet" href="/front/js/countdown-timers/flipclock.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <title th:text="${title}">바이온라이프사이언스</title>
 
@@ -111,7 +98,6 @@
 												<div class="search-field">
 													<input type="text" name="searchWord" class="form-control" required="required" th:placeholder="#{nav.search.placeholder}" placeholder="검색어를 입력 하세요." autocomplete="off"> <span class="search-btn" id="search-btn"><i
 														class="icon-line-search"></i></span>
-													<!-- 최근 검색어. 값은 이 브라우저에만 남는다. 서버로 보내지 않는다 -->
 													<div class="recent-search" hidden th:attr="data-remove-label=#{nav.search.recent.remove}">
 														<ul class="recent-search-list"></ul>
 													</div>
@@ -259,15 +245,11 @@
 								<div class="search-field">
 									<input type="text" name="searchWord" class="form-control" required="required" th:placeholder="#{nav.search.placeholder}" placeholder="검색어를 입력 하세요." autocomplete="off"> <span class="search-btn" id="search-btn"><i
 										class="icon-line-search"></i></span>
-									<!-- 최근 검색어. 값은 이 브라우저에만 남는다. 서버로 보내지 않는다 -->
 									<div class="recent-search" hidden th:attr="data-remove-label=#{nav.search.recent.remove}">
 										<ul class="recent-search-list"></ul>
 									</div>
 								</div>
 								
-								<!-- 검색칸 닫기. 반드시 폼 "안"에 둔다.
-								     폼이 머리말 전체를 덮고 있어서 폼 바깥에 두면 클릭을 폼이 가로챈다.
-								     테마가 검색 아이콘 자리에 띄우는 X 가 안 눌리는 것도 같은 이유다. -->
 								<button type="button" class="top-search-close" id="top-search-close"
 									th:attr="aria-label=#{nav.search.close}" aria-label="닫기">
 									<i class="icon-line-cross" aria-hidden="true"></i><span th:text="#{nav.search.close}">닫기</span>
@@ -283,7 +265,6 @@
 								});
 
 								// 검색칸 닫기. 여는 것도 닫는 것도 테마의 검색 아이콘이 맡고 있어서
-								// 그 아이콘을 대신 눌러 준다. 닫을 때 해야 할 뒷정리를 테마가 다 들고 있다.
 								var topSearchTrigger = document.getElementById('top-search-trigger');
 								var topSearchClose = document.getElementById('top-search-close');
 
@@ -296,7 +277,6 @@
 								if (topSearchClose) {
 									topSearchClose.addEventListener('click', function (e) {
 										e.preventDefault();
-										// 폼 바깥을 누르면 닫히는 처리가 따로 있다. 거기까지 가지 않게 막는다
 										e.stopPropagation();
 										closeTopSearch();
 									});
@@ -482,10 +462,6 @@
 					</div>
 					<div class="f-right">
 						<div class="copyrights-call">
-						<!-- ⚠️ 전화·팩스 번호의 <span> 에는 th:remove="tag" 가 꼭 있어야 한다.
-						     테마에 @media (max-width:768px) { #footer .container span { display:block } } 이 있어서
-						     span 이 그대로 나가면 모바일에서 번호가 block 이 되어 아이콘과 따로 논다.
-						     th:remove="tag" 는 번역만 넣고 span 자체는 출력에서 빼 준다. -->
 						     <div class="f-mail"><i class="bi bi-envelope"></i><p class="email-text" th:text="${companyEmail}">admin@bionlifescience.com</p></div>
 							<div class="list-item"><p class="sub-head"><i class="bi bi-headset"></i><span th:text="#{contact.tel}" th:remove="tag">031-572-2272</span></p></div>
 							<div class="list-item"><p class="sub-head"><i class="bi bi-printer"></i><span th:text="#{footer.fax}" th:remove="tag">031-572-2273</span></p></div>
@@ -506,13 +482,10 @@
 
 	<th:block th:fragment="scriptSrc">
 		<script>
-		// 최근 검색어. 이 브라우저에만 남는다. 서버로 보내지 않는다.
-		// 공용 PC 를 쓸 수 있으므로 하나씩 빼기와 전체 삭제를 같이 둔다.
 		(function () {
 			var KEY = 'BION_RECENT_SEARCH';
 			var MAX = 10;
 
-			// 시크릿 창이나 저장이 막힌 브라우저에서는 조용히 넘어간다
 			function load() {
 				try {
 					var raw = window.localStorage.getItem(KEY);
@@ -580,11 +553,9 @@
 				}
 
 				// ── 자동완성 ───────────────────────────────────────────
-				// 글자를 치면 같은 상자가 제품 목록으로 바뀐다. 칸을 비우면 최근 검색어로 돌아간다.
 				var acTimer = null;
 				var acSeq = 0;
 
-				// 친 글자를 제품명 안에서 굵게 보여 준다. 텍스트로만 다루므로 태그가 끼어들 수 없다
 				function markHit(name, word) {
 					var frag = document.createDocumentFragment();
 					var at = name.toLowerCase().indexOf(word.toLowerCase());
@@ -646,16 +617,12 @@
 					var word = input.value.trim();
 					clearTimeout(acTimer);
 					if (!word) { open(); return; }   // 비면 최근 검색어로 돌아간다
-					// 칠 때마다 보내지 않는다. 잠깐 멈추면 한 번 보낸다
 					acTimer = setTimeout(function () { askSuggest(word); }, 180);
 				});
 
-				// 상자를 검색칸에 맞춘다. 테마가 칸을 flex 로 배치하고 폭도 화면마다
-				// 달라서, 고정값 대신 그때그때 칸의 자리와 폭을 읽어 맞춘다.
 				function fit() {
 					panel.style.left = input.offsetLeft + 'px';
 					panel.style.width = input.offsetWidth + 'px';
-					// 감싼 상자가 검색칸보다 높아서 top:100% 로는 아래로 뜬다.
 					// 칸의 바닥에 맞춘다.
 					panel.style.top = (input.offsetTop + input.offsetHeight + 4) + 'px';
 				}
@@ -687,8 +654,6 @@
 					remember(input.value);
 				});
 
-				// 돋보기 단추는 form.submit() 을 직접 부른다.
-				// 그 방식은 submit 이벤트를 건너뛰므로 여기서 따로 담는다.
 				var btn = form.querySelector('.search-btn');
 				if (btn) {
 					btn.addEventListener('click', function () {
@@ -706,7 +671,6 @@
 		})();
 		</script>
 		<div id="gotoTop" class="icon-angle-up"></div>
-		<!-- 아래 스크립트들이 화면에 찍는 문구. 언어에 따라 서버가 채운다 -->
 		<script th:inline="javascript">
 			window.I18N = {
 				brandNoName:      /*[[#{brand.modal.noName}]]*/ '브랜드명 없음',
@@ -814,8 +778,6 @@
           <img id="brandGlobalModalLogo" src="" alt="Brand Logo"
                style="width:100%; height:auto; object-fit:contain; border-radius:10px;">
         </div>
-        <!-- ps-4 를 쓰지 않는다. 모든 폭에 걸려서 모바일에서 글과 단추만 24px 밀렸다.
-                 768px 이상은 ps-md-5(48px)가 맡는다 -->
         <div class="col-md-7 ps-md-5">
           <p id="brandGlobalModalDesc"></p>
           
@@ -844,7 +806,6 @@
       savedScrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
 
       const b = document.body, d = document.documentElement;
-      // iOS/모바일 점프 방지: body를 fixed로 고정하며 현재 위치를 top에 보관
       b.style.position = 'fixed';
       b.style.top = `-${savedScrollY}px`;
       b.style.left = '0';
@@ -925,8 +886,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // 닫기는 X 단추로만 한다.
-  // 예전에는 배경을 누르거나 ESC 를 눌러도 닫혔는데, 긴 폼을 쓰다가
-  // 패널 옆 빈자리를 잘못 눌러 창이 닫히는 일이 잦아 뺐다. (2026-10-19)
   if (closeBtn) closeBtn.addEventListener('click', closeModal);
 
   // 새로고침 시 상태 복원
@@ -1015,11 +974,8 @@ document.addEventListener('DOMContentLoaded', () => {
 let currentIndex = 0;
 
 function navigateBrandModal(direction) {
-  // 실제 전환은 아래 DOMContentLoaded 안의 슬라이드가 맡는다.
-  // 마크업의 onclick 이 이 이름을 부르고 있어서 이름은 그대로 둔다.
   if (window.__brandModalSlide) { window.__brandModalSlide(direction); return; }
 
-  // 예비: 슬라이드가 아직 붙기 전에 눌린 경우 (예전 동작)
   const brandLinks = document.querySelectorAll('.brand-link');
   if (!brandLinks.length) return;
 
@@ -1097,9 +1053,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ====== 브랜드 링크 클릭 ======
   brandLinks.forEach((link, idx) => {
-    // ⚠️ 본문은 예전 그대로다. 바깥 껍데기만 바꿨다.
-    //    좌우 슬라이드가 "제품까지 다 받았는지" 를 기다려야 해서
-    //    처리기를 이름 있는 함수로 꺼내고, 클릭할 때 그 약속을 link 에 남긴다.
     const loadBrand = async e => {
       e.preventDefault();
 
@@ -1205,7 +1158,6 @@ document.addEventListener('DOMContentLoaded', () => {
 		    if (match) visibleCount++;
 		  });
 		
-		  // ✅ 제품이 없을 때는 "등록된 제품이 없습니다" 문구만 표시
 		  const existingMsg = document.querySelector('#noProductMsg');
 		  if (visibleCount === 0) {
 		    if (!existingMsg) {
@@ -1240,7 +1192,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     link.addEventListener('click', e => {
-      // 로고를 직접 눌러서 연 경우에도 현재 위치를 기억해야
       // 좌우 버튼이 엉뚱한 브랜드로 건너뛰지 않는다
       currentIndex = idx;
       // 슬라이드가 기다릴 수 있도록 약속을 남긴다
@@ -1249,12 +1200,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ====== 좌우 슬라이드 ======
-  // 흰 카드(.modal-content)만 밀어낸다. 좌우 화살표는 카드 바깥(-70px)에 있어
   // 같이 움직이면 어지러우므로 제자리에 둔다.
   //
-  // 순서: 지금 카드를 밀어내면서 그 사이에 다음 브랜드를 받아 두고,
-  //       둘 다 끝나면 반대편에서 새 카드를 들여보낸다.
-  //       그래서 중간에 'Loading...' 이 깜빡이는 구간이 안 보인다.
   const SLIDE_MS = 260;
   const SLIDE_PX = 48;   // 화살표 자리(70px)보다 작게. 넘으면 화살표를 덮는다
   let isSliding = false;
@@ -1282,7 +1229,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const ease = 'cubic-bezier(.4, 0, .2, 1)';
 
     try {
-      // 1) 지금 카드를 밀어낸다. 동시에 다음 브랜드를 받기 시작한다
       panel.style.willChange = 'transform, opacity';
       panel.style.transition = `transform ${SLIDE_MS}ms ${ease}, opacity ${SLIDE_MS}ms ease`;
       panel.style.transform  = `translateX(${out * SLIDE_PX}px)`;
@@ -1308,7 +1254,6 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (err) {
       console.error('브랜드 모달 슬라이드 오류:', err);
     } finally {
-      // 어디서 멈추든 원래대로 돌려놓는다. 안 그러면 카드가 비뚤어진 채 남는다
       panel.style.transition = '';
       panel.style.transform  = '';
       panel.style.opacity    = '';
@@ -1369,15 +1314,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 <!-- 메뉴 디버깅용 스크립트 -->
-<!-- <script>
-document.querySelectorAll('.product-mega-wrap').forEach(el => {
-	  el.classList.add('debug-open');
-	  el.style.opacity = "1";
-	  el.style.visibility = "visible";
-	  el.style.pointerEvents = "auto";
-	  el.style.transform = "translateX(-50%)";
-	});
-</script>  -->
 
 </th:block>
 

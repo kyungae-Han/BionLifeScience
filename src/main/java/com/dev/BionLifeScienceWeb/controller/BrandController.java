@@ -150,7 +150,7 @@ public class BrandController {
 	
 	
 	@RequestMapping(value = "/brandDelete",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	
 	@ResponseBody
@@ -247,7 +247,7 @@ public class BrandController {
 	}
 	
 	@RequestMapping(value = "/brandBigSortInsert",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	@ResponseBody
 	public String brandBigSortInsert(
@@ -284,7 +284,7 @@ public class BrandController {
 	}
 	
 	@RequestMapping(value = "/brandBigSortDelete",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	@ResponseBody
 	public String brandBigSortDelete(
@@ -311,7 +311,7 @@ public class BrandController {
 	}
 	
 	@RequestMapping(value = "/brandMiddleSortInsert",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	@ResponseBody
 	public String brandMiddleSortInsert(
@@ -348,7 +348,7 @@ public class BrandController {
 	}
 	
 	@RequestMapping(value = "/brandMiddleSortDelete",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	@ResponseBody
 	public String brandMiddleSortDelete(
@@ -374,7 +374,7 @@ public class BrandController {
 	}
 	
 	@RequestMapping(value = "/brandSmallSortInsert",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	@ResponseBody
 	public String brandSmallSortInsert(
@@ -412,7 +412,7 @@ public class BrandController {
 	}
 	
 	@RequestMapping(value = "/brandSmallSortDelete",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	@ResponseBody
 	public String brandSmallSortDelete(
@@ -861,7 +861,7 @@ public class BrandController {
 	}
 	
 	@RequestMapping(value = "/brandProductDelete/{id}",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	@ResponseBody
 	public String brandProductDelete(
@@ -907,7 +907,7 @@ public class BrandController {
 	}
 	
 	@RequestMapping(value = "/brandUpdate",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	
 	
@@ -966,7 +966,7 @@ public class BrandController {
 	
 	@RequestMapping(
 		    value = "/brandProductSpecDelete/{id}",
-		    method = {RequestMethod.GET, RequestMethod.POST, RequestMethod.DELETE}
+		    method = {RequestMethod.POST, RequestMethod.DELETE}
 		)
 		@ResponseBody
 		public String brandProductSpecDelete(@PathVariable Long id) {

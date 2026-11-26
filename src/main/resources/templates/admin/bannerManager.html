@@ -319,7 +319,7 @@
 	function deleteBanner(id){
 		var result = confirm('해당 배너 세트를 삭제 하시겠습니까?');
 		if(result){
-			location.href="/admin/deleteBanner/" + id;
+			adminPost("/admin/deleteBanner/" + id);
 		}
 	}
 	

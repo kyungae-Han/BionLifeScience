@@ -66,7 +66,7 @@ public class ReferenceFileController {
 	
 	
 	@RequestMapping(value = "/deleteReferenceFile/{id}",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	@ResponseBody
 	public String deleteReferenceFile(

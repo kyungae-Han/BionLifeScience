@@ -2,16 +2,6 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<!--
-  메인 팝업 조각.
-
-  창은 하나고 그 안에서 이미지가 넘어간다.
-  이미지는 줄마다 한글용과 영문용이 있고, 영문이 비면 한글이 그대로 나간다
-  (@enText.pick 규칙).
-
-  popup 이 없으면 아무것도 그리지 않는다. 테이블이 아직 없는 DB 에서도
-  서비스가 빈 값을 돌려주므로 메인이 죽지 않는다.
--->
 <th:block th:fragment="mainPopup(popup)">
 	<th:block th:if="${popup != null}">
 

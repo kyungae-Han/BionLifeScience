@@ -1,8 +1,3 @@
-// 줄을 지우거나 자리를 바꾼 뒤 specs[i] 번호를 0부터 다시 매긴다.
-// 예전에는 이 함수가 수정 화면의 DOMContentLoaded 안에 들어 있어서
-// 이 파일의 삭제 처리에서 부르면 ReferenceError 가 났다. 그러면 번호에 구멍이
-// 남고(specs[0], specs[2]), 서버가 빈 줄을 하나 새로 만들려다 DB 에 걸려 fail 이 떴다.
-// 어디서나 부를 수 있도록 여기 둔다.
 function reindexSpecs() {
 	var wrap = document.querySelector('#info-wrap');
 	if (!wrap) return;
@@ -12,9 +7,6 @@ function reindexSpecs() {
 				input.name = input.name.replace(/specs\[\d+\]/, 'specs[' + idx + ']');
 			}
 		});
-		// 저장된 줄은 specs[i].specOrder, 새로 더한 줄은 그냥 specOrder 다.
-		// 예전에는 점이 붙은 쪽만 찾아서, 새 줄을 위로 올려도 순서가 안 바뀌었다.
-		// 그래서 저장하면 늘 맨 끝으로 돌아갔다.
 		var orderInput = item.querySelector('input[name="specOrder"], input[name$=".specOrder"]');
 		if (orderInput) orderInput.value = idx + 1;
 	});
@@ -96,7 +88,6 @@ $(function() {
 	
 	
 	$('#spec-plus-button').on('click',function(){
-		// 칸 너비와 간격은 bion-admin.css 의 격자가 잡는다. 여기서 적지 않는다
 		var specDiv = $('<div class="spec-wrap">'
 		+'<input type="text" name="spec" required="required" placeholder="제품 스펙을 입력 해 주세요. 예) 80mm*80mm*100mm" class="form-control">'+
 		'<input type="text" name="specEn" placeholder="English (optional)" class="form-control">'+
@@ -113,12 +104,8 @@ $(function() {
 	
 	$('#info-plus-button').on('click', function(){
 	  const wrap = $('#info-wrap');
-	  // 단추 줄(.spec-wrap#info-foot)은 세지 않는다. 값이 든 줄만 센다
 	  const nextOrder = wrap.find('.spec-item').length + 1;
 
-	  // 칸 차례는 저장된 줄과 같아야 한다. 한 줄에 주제와 값이 나란히 서고,
-	  // 윗줄이 한글 아랫줄이 영문이다. 차례가 어긋나면 새로 더한 줄만 다르게 읽힌다.
-	  // 너비와 간격은 bion-admin.css 의 격자가 잡는다.
 	  const infoDiv = $(`
 	    <div class="spec-wrap spec-item">
 	      <input type="checkbox" class="spec-check">
@@ -133,7 +120,6 @@ $(function() {
 	      </div>
 	    </div>
 	  `);
-	  // 단추가 맨 아래에 있으므로 새 줄은 그 앞에 끼운다
 	  infoDiv.insertBefore('#info-foot');
 	});
 	$('#info-del-button').on('click', function () {
@@ -257,13 +243,6 @@ function handleImgFileSelect(e) {
 
 
 
-/* 제품에 이미 붙어 있는 파일·썸네일을 한 건씩 지운다.
-   확인을 누르면 그 자리에서 DB 행과 디스크 파일이 지워진다. 수정 단추와 무관하다.
-   되돌릴 수 없으므로 확인창에 이름을 넣어, 무엇을 지우는지 보이게 한다.
-
-   줄은 Thymeleaf 가 그려 두고 여기서는 지우기만 한다. 지운 뒤 머리의 개수를
-   같이 줄이고, 마지막 하나를 지우면 '없습니다' 줄을 넣는다. 그래야 새로고침
-   하지 않아도 화면이 맞게 보인다. */
 $(function () {
 
 	function removeAttachment($button, opts) {
@@ -274,7 +253,6 @@ $(function () {
 		var label = name ? ('[' + name + ']') : opts.word;
 		if (!confirm(label + ' 을(를) 정말 삭제하시겠습니까?\n되돌릴 수 없습니다.')) return;
 
-		// 두 번 눌러 같은 번호를 두 번 보내는 것을 막는다
 		$button.prop('disabled', true);
 
 		$.post(opts.url + id)
@@ -301,7 +279,6 @@ $(function () {
 		$(opts.count).text(left);
 		if (left > 0) return;
 
-		// 썸네일은 격자 칸이 남아 빈 여백이 생긴다. 같이 치운다
 		if (opts.wrap) $list.find(opts.wrap).remove();
 		if ($list.find('.bn-attach__none').length === 0) {
 			$list.append($('<div class="bn-attach__none"></div>').text(opts.empty));

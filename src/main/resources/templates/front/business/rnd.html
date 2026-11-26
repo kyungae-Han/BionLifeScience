@@ -4,7 +4,6 @@
 </head>
 
 <link rel="stylesheet" th:href="@{/front/css/imports/company.css}">
-<!-- 겉모양만 바꾸는 덧칠. 반드시 company.css 뒤에 와야 이긴다. -->
 <link rel="stylesheet" th:href="@{/front/css/imports/rnd-redesign.css}">
 
 
@@ -29,8 +28,6 @@ h1, h2, h3, h4, h5, h6 {font-family: 'pretendard','Noto Sans KR', sans-serif !im
 		</section>
     
     
-    	<!-- 상단 제목. 왼쪽은 기존 제목·설명 그대로, 오른쪽은 R&D 흐름을 보여 주는 칸.
-    	     새로 들어간 글은 모두 page_text 로 뺐다. 값이 없으면 여기 적힌 글이 그대로 나온다. -->
     	<div id="page-title">
 			<div class="rnd-hero">
 				<div class="rnd-hero__copy">
@@ -46,9 +43,6 @@ h1, h2, h3, h4, h5, h6 {font-family: 'pretendard','Noto Sans KR', sans-serif !im
 			</div>
 		</div>
 
-		<!-- 회사소개와 같은 페이지 내비게이션. 회사소개에서 넘어왔을 때 길이 끊기지 않게 같은 자리에 둔다.
-		     여기서는 다른 화면이라 회사소개 쪽 항목은 /about 의 해당 자리로 보낸다.
-		     회사소개 화면은 스크롤에 따라 스크립트가 show 를 붙이지만, 이 화면은 한 곳에 머무르므로 처음부터 붙여 둔다. -->
 		<div class="breadcrumb-wrap show hide gone" data-hide-at-top="true">
 			<ul>
 				<li><a href="/about#about" th:text="${@pageText.get('rnd', 'rnd.nav.about')} ?: _">회사소개</a></li>
@@ -227,8 +221,6 @@ h1, h2, h3, h4, h5, h6 {font-family: 'pretendard','Noto Sans KR', sans-serif !im
 					        <img th:src="@{/front/images/about/card-grid-5.png}" alt="rack">
 					      </div>
 					      <div class="card medium p-item">
-					        <!-- <video autoplay muted loop playsinline>
-				      			<source th:src="@{/front/images/about/movie-1-1.mp4}" type="video/mp4"></video> -->
 			      			<img th:src="@{/front/images/about/card-grid-4.png}" alt="ring stand">
 					      </div>
 					    </div>

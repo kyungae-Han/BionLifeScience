@@ -68,7 +68,7 @@ public class MemberController {
         return "admin/memberList";
     }
     
-    @GetMapping("/admin/memberDelete/{id}")
+    @PostMapping("/admin/memberDelete/{id}")
     public String deleteMember(@PathVariable("id") Long id, RedirectAttributes ra) {
         try {
             memberService.deleteMember(id, adminMenuAccess.currentMemberId());

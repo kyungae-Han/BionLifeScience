@@ -69,7 +69,7 @@ public class ProductAdminController {
 	}
 
 	@RequestMapping(value = "/bigsortInsert",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	public String bigsortInsert(BigSort bigSort, Model model) {
 		int index = 1;
@@ -83,7 +83,7 @@ public class ProductAdminController {
 	}
 
 	@RequestMapping(value = "/bigSortDelete",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	public String bigSortDelete(
 			@RequestParam(value = "text[]") Long[] text, 
@@ -99,7 +99,7 @@ public class ProductAdminController {
 	}
 
 	@RequestMapping(value = "/middlesortInsert",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	public String middlesortInsert(
 			MiddleSort middleSort, 
@@ -127,7 +127,7 @@ public class ProductAdminController {
 	}
 
 	@RequestMapping(value = "/middleSortDelete",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	public String middleSortDelete(@RequestParam(value = "text[]") Long[] text, Model model, Long bigId) {
 		try {
@@ -141,7 +141,7 @@ public class ProductAdminController {
 	}
 
 	@RequestMapping(value = "/smallsortInsert",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	public String smallsortInsert(
 			SmallSort smallSort, 
@@ -169,7 +169,7 @@ public class ProductAdminController {
 	}
 
 	@RequestMapping(value = "/smallSortDelete",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	public String smallSortDelete(@RequestParam(value = "text[]") Long[] text, Model model) {
 		try {
@@ -228,7 +228,7 @@ public class ProductAdminController {
 	}
 
 	@RequestMapping(value = "/productInsert",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	@ResponseBody
 	public String productInsert(
@@ -319,7 +319,7 @@ public class ProductAdminController {
 	}
 
 	@RequestMapping(value = "/productUpdate",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	public String productUpdate(
 			Model model, 
@@ -401,7 +401,7 @@ public class ProductAdminController {
 	}
 	
 	@RequestMapping(value = "/productDelete/{id}",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	@ResponseBody
 	public String productDelete(

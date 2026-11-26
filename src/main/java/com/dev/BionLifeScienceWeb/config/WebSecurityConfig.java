@@ -53,7 +53,10 @@ public class WebSecurityConfig {
         // 브라우저는 http 응답에 붙은 HSTS 를 규격상 무시하므로 부작용이 없다.
         //
         // ⚠️ max-age 동안은 되돌릴 수 없다. 인증서가 끊기면 그 기간 내내 접속이 막힌다.
-        //    그래서 1일로 시작한다. 재스캔으로 확인한 뒤 31536000(1년) 으로 올린다.
+        //    그래서 2026-11-16 에 86400(1일) 로 먼저 올려 보고, 이틀간 지켜본 뒤
+        //    2026-11-18 에 31536000(1년) 으로 올렸다. 그 사이 카페24의 OpenJDK 긴급 패치로
+        //    톰캣이 재시작됐는데도 헤더가 그대로 나오는 것을 확인했다.
+        //    1일일 때는 Observatory 가 "6개월 미만" 으로 보고 부분 점수(-10)만 줬다.
         //    includeSubDomains 는 끈다. https 가 아닌 서브도메인까지 같이 막히기 때문이다.
         //    preload 는 쓰지 않는다. 서버 301 이 없으면 등록이 안 되고, 해제가 훨씬 어렵다.
         .headers(headers -> headers
@@ -61,7 +64,7 @@ public class WebSecurityConfig {
                 .requestMatcher(AnyRequestMatcher.INSTANCE)
                 .includeSubDomains(false)
                 .preload(false)
-                .maxAgeInSeconds(86400)
+                .maxAgeInSeconds(31536000)   // 1년
             )
             .referrerPolicy(referrer -> referrer
                 .policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)
@@ -77,6 +80,10 @@ public class WebSecurityConfig {
                              "/admin/memberEdit/**", "/admin/memberUpdate").hasAuthority("ROLE_ADMIN")
             .requestMatchers("/clientDelete").hasAnyAuthority("ROLE_ADMIN", "ROLE_USER")
             .requestMatchers("/admin", "/admin/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_USER")
+            // 관리자 업무 스크립트. 안에 저장 주소가 그대로 적혀 있어서 로그인 없이 못 받게 한다.
+            // 테마에서 가져온 공용 라이브러리는 /administration/lib 에 그대로 두어야 한다.
+            // 로그인 화면이 그것들을 읽기 때문에 lib 를 잠그면 로그인 화면이 깨진다.
+            .requestMatchers("/administration/app/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_USER")
             .requestMatchers("/**", "/api/v1/**").permitAll()
             .anyRequest().authenticated()
         )

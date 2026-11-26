@@ -54,9 +54,6 @@
   
   
   
-  <!-- ===============================
-     BRAND MODAL
-=============================== -->
 <div id="brandModal" class="modal fade" tabindex="-1" role="dialog">
   <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
 
@@ -75,9 +72,6 @@
       <i class="icon-line-arrow-right"></i>
     </button>
 
-    <!-- ===============================
-         Modal Content (Custom Scroll Safe)
-    =============================== -->
     <div class="modal-content border-0 rounded-4 shadow-lg" 
          style="max-height:90vh; overflow-y:auto; overflow-x:hidden; position:relative;">
 
@@ -98,8 +92,6 @@
                  style="width:100%; height:auto; object-fit:contain; border-radius:10px;">
           </div>
 
-          <!-- ps-4 를 쓰지 않는다. 모든 폭에 걸려서 모바일에서 글과 단추만 24px 밀렸다.
-                 768px 이상은 ps-md-5(48px)가 맡는다 -->
             <div class="col-md-7 ps-md-5">
             <p id="brandModalDesc" class="mb-4 text-muted"></p>
           <div class="client_btn text-left">
@@ -212,10 +204,6 @@ function unlockBodyScroll() {
 
   
   // ====== 좌우 슬라이드 ======
-  // 흰 카드(.modal-content)만 밀어낸다. 좌우 화살표는 그 바깥에 있어 제자리에 둔다.
-  // 순서: 지금 카드를 밀어내면서 다음 브랜드를 받아 두고,
-  //       둘 다 끝나면 반대편에서 새 카드를 들여보낸다.
-  //       그래서 중간에 'Loading...' 이 깜빡이는 구간이 안 보인다.
   const SLIDE_MS = 260;
   const SLIDE_PX = 48;
   let isSliding = false;
@@ -244,7 +232,6 @@ function unlockBodyScroll() {
     const ease = 'cubic-bezier(.4, 0, .2, 1)';
 
     try {
-      // 1) 지금 카드를 밀어내면서 다음 브랜드를 받기 시작한다
       panel.style.willChange = 'transform, opacity';
       panel.style.transition = `transform ${SLIDE_MS}ms ${ease}, opacity ${SLIDE_MS}ms ease`;
       panel.style.transform  = `translateX(${out * SLIDE_PX}px)`;
@@ -269,7 +256,6 @@ function unlockBodyScroll() {
     } catch (err) {
       console.error('브랜드 모달 슬라이드 오류:', err);
     } finally {
-      // 어디서 멈추든 원래대로 돌려놓는다. 안 그러면 카드가 비뚤어진 채 남는다
       panel.style.transition = '';
       panel.style.transform  = '';
       panel.style.opacity    = '';
@@ -309,7 +295,6 @@ function unlockBodyScroll() {
     productList.innerHTML = `<p class="text-muted text-center my-4">Loading...</p>`;
 
     // ✅ 데이터 요청
-    // ⚠️ return 이 꼭 있어야 한다. 좌우 슬라이드가 이 약속을 기다린다
     return fetch(`/brandList/${brandId}/products`)
     .then(res => res.json())
     .then(data => {
@@ -426,7 +411,6 @@ function unlockBodyScroll() {
   window.closeBrandModal = function() {
 	unlockBodyScroll();
     // ⚠️ 포커스를 먼저 빼야 한다.
-    //    닫기 단추에 포커스가 남은 채로 aria-hidden 을 걸면 크롬이 막고 경고를 낸다.
     //    "Blocked aria-hidden on an element because its descendant retained focus"
     if (modal.contains(document.activeElement)) document.activeElement.blur();
     modal.style.opacity = '0';

@@ -1,18 +1,3 @@
-/* 고객문의 폼 동작.
- *
- * ⚠️ 이 파일은 common.html 이 불러온다. contact.html 안에 두면 안 된다.
- *    고객문의 화면은 모달이 #openContact 안쪽만 잘라 innerHTML 로 꽂는데,
- *    그렇게 들어간 <script> 는 실행되지 않는다.
- *    예전에는 contact.js 가 contact.html 안에 있어서 모달에서 한 번도 안 돌았고,
- *    그 바람에 동의를 안 해도 전송 단추가 눌렸다. (2026-10-19 확인)
- *
- * 그래서 모든 처리를 document 에 위임해서 건다. 폼이 나중에 꽂혀도 걸린다.
- *
- * ⚠️ 한 화면에 폼이 둘 있을 수 있다. (2026-10-20)
- *    회사소개 화면은 아래쪽에 폼을 직접 두면서 머리말의 고객문의 모달도 같이 쓴다.
- *    그래서 #policyCheck 처럼 문서 전체에서 첫 번째를 찾으면 두 번째 폼이 망가진다.
- *    모든 조회를 **그 폼 안에서** 한다. formOf() 가 그 역할이다.
- */
 (function () {
   'use strict';
 
@@ -31,8 +16,6 @@
     return document.querySelectorAll('form#contactForm');
   }
 
-  /** 화면 문구. common.html 이 로케일에 맞춰 window.I18N 에 실어 준다.
-   *  (여기 한글을 직접 적으면 영문으로 안 바뀐다. 뒤의 값은 I18N 이 없을 때의 대비용) */
   function msg(key, fallback) {
     return (window.I18N && window.I18N[key]) || fallback;
   }
@@ -48,7 +31,6 @@
     return i < 0 ? '' : name.slice(i + 1).toLowerCase();
   }
 
-  /** 고른 파일을 이름표로 보여 준다. 없으면 숨긴다 */
   function paintChip(form) {
     if (!form) { return; }
     var input = $('#template-contactform-file', form);
@@ -65,7 +47,6 @@
     chip.hidden = false;
   }
 
-  /** 용량·확장자 검사. 맞지 않으면 비우고 false */
   function checkFile(input) {
     var f = input.files && input.files[0];
     if (!f) { return true; }
@@ -84,7 +65,6 @@
   }
 
   // ── 동의 체크 → 전송 단추 ──────────────────────────────────────────
-  /** 폼마다 체크 상태에 맞춰 단추를 잠그거나 푼다 */
   function syncSendButton() {
     var forms = allForms();
     for (var i = 0; i < forms.length; i++) {
@@ -94,15 +74,12 @@
     }
   }
 
-  // 폼은 모달이 열릴 때 뒤늦게 꽂힌다. 꽂히는 순간 한 번 맞춰 준다.
-  // 마크업에는 disabled 를 안 박아 두었다 (JS 가 못 뜨면 문의를 아예 못 보내게 되므로).
   if (window.MutationObserver) {
     new MutationObserver(function () { syncSendButton(); })
       .observe(document.documentElement, { childList: true, subtree: true });
   }
   document.addEventListener('DOMContentLoaded', syncSendButton);
 
-  // 보내기 직전에 한 번 더 막는다. 단추가 열려 있어도 동의 없이는 안 보낸다.
   document.addEventListener('submit', function (e) {
     var form = e.target;
     if (!form || form.id !== 'contactForm') { return; }
@@ -139,7 +116,6 @@
       return;
     }
 
-    // ── 약관 보기. 머리말에 이미 있는 모달을 그대로 띄운다 ──────────
     var policy = e.target.closest ? e.target.closest('#cfOpenPolicy') : null;
     if (policy) {
       var pb = document.getElementById('mainOpenPolicy');
@@ -155,8 +131,6 @@
     }
   });
 
-  // ── 끌어다 놓기 ───────────────────────────────────────────────────
-  // label 이라 누르면 파일 고르기가 열린다. 여기서는 드래그만 맡는다.
   function overDrop(e) {
     var drop = e.target.closest ? e.target.closest('#cfDrop') : null;
     if (!drop) { return null; }
@@ -184,7 +158,6 @@
     var files = e.dataTransfer && e.dataTransfer.files;
     if (!input || !files || !files.length) { return; }
 
-    // 서버는 파일 하나만 받는다. 여러 개를 떨어뜨리면 첫 개만 쓴다.
     if (files.length > 1) { alert(msg('contactOne', '첨부는 한 개만 됩니다. 첫 번째 파일만 넣었습니다.')); }
 
     var dt = new DataTransfer();

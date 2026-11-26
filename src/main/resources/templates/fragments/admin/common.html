@@ -140,6 +140,24 @@
 		<script type="text/javascript" src="/administration/lib/jquery.backstretch.min.js"></script>
 		<script type="text/javascript" src="/administration/lib/jquery-ui-1.9.2.custom.min.js"></script>
 		<script>
+		window.adminPost = function (url) {
+			var f = document.createElement('form');
+			f.method = 'post';
+			f.action = url;
+			var tok = document.querySelector('meta[name="_csrf"]');
+			var par = document.querySelector('meta[name="_csrf_parameter"]');
+			if (tok && par) {
+				var i = document.createElement('input');
+				i.type = 'hidden';
+				i.name = par.getAttribute('content');
+				i.value = tok.getAttribute('content');
+				f.appendChild(i);
+			}
+			document.body.appendChild(f);
+			f.submit();
+		};
+		</script>
+		<script>
 		// 날짜 칸은 오른쪽 작은 아이콘을 정확히 눌러야만 달력이 열린다.
 		// 칸 아무 데나 눌러도 열리게 한다. showPicker 는 사람이 누른 직후에만
 		// 허용되므로 click 안에서 부른다. 안 되는 브라우저에서는 조용히 넘어간다.

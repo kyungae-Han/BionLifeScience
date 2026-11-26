@@ -51,7 +51,7 @@ public class CertificationController {
 	}
 
 	@RequestMapping(value = "/certificationInsert",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	@ResponseBody
 	public String bannerInsert(
@@ -87,7 +87,7 @@ public class CertificationController {
 	}
 	
 	@RequestMapping(value = "/certificationUpdate",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	@ResponseBody
 	public String certificationUpdate(
@@ -126,7 +126,7 @@ public class CertificationController {
 	}
 	
 	@RequestMapping(value = "/deleteCertification/{id}",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	@ResponseBody
 	public String deleteBanner(

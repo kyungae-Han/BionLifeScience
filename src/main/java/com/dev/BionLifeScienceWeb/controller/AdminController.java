@@ -286,7 +286,7 @@ public class AdminController {
 		return "admin/historyManager";
 	}
 	
-	@GetMapping("/historySubjectInsert")
+	@PostMapping("/historySubjectInsert")
 	public String historySubjectInsert(
 			HistorySubject historySubject,
 			Model model
@@ -370,7 +370,7 @@ public class AdminController {
 	}
 
 	@RequestMapping(value = "/historyDelete",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	public String historyDelete(
 			Long id,
@@ -633,7 +633,7 @@ public class AdminController {
 	
 	
 	@RequestMapping(value = "/noticeDelete/{id}",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	@ResponseBody
 	public String noticeDelete(
@@ -731,7 +731,7 @@ public class AdminController {
 	}
 	
 	@RequestMapping(value = "/companyInfoInsert",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	public String companyInfoInsert(
 			CompanyInfo companyInfo,
@@ -787,7 +787,7 @@ public class AdminController {
 	}
 	
 	@RequestMapping(value = "/deleteEmail",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	public String deleteEmail(
 			@RequestParam(value="email[]") Long[] email,
@@ -849,7 +849,7 @@ public class AdminController {
 	}
 
 	@RequestMapping(value = "/changeEmailStatus",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	public String changeEmailStatus(
 			Model model,

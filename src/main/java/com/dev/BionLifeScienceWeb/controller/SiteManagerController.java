@@ -110,7 +110,7 @@ public class SiteManagerController {
 	
 	
 	@RequestMapping(value = "/deleteBanner/{id}",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	@ResponseBody
 	public String deleteBanner(
@@ -226,7 +226,7 @@ public class SiteManagerController {
 	}
 	
 	@RequestMapping(value = "/eventInsert",
-		    method = {RequestMethod.GET, RequestMethod.POST}
+		    method = RequestMethod.POST
 	)
 	public String eventInsert(
 			Event event,

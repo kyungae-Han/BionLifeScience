@@ -161,10 +161,7 @@ $(function(){
 
 
 
-/* ── 회사소개 상단 배너 ────────────────────────────────────────────
- * 파일을 보내야 해서 FormData 로 올린다.
- * 보통 ajax 처럼 data 에 객체를 주면 파일이 안 실린다.
- * processData/contentType 을 false 로 두어야 브라우저가 경계 문자열을 만들어 준다. */
+/* ── 회사소개 상단 배너 ── */
 function aboutBannerUpload(){
 	var ko = document.getElementById('aboutBannerFile');
 	var en = document.getElementById('aboutBannerEnFile');
@@ -195,7 +192,6 @@ function aboutBannerUpload(){
 	});
 }
 
-/** 올린 배너를 치운다. 기본 그림으로 돌아간다. 파일 자체는 남는다 */
 function aboutBannerClear(english){
 	if(!confirm(english ? '영문 배너를 치울까요? 한글 배너가 대신 나갑니다.'
 	                    : '한글 배너를 치울까요? 기본 그림이 나갑니다.')) return;

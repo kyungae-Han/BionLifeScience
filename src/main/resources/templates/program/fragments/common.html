@@ -721,6 +721,24 @@ xmlns:th="http://www.thymeleaf.org">
 	<script src="/administration/program/assets/libs/swiper/swiper-bundle.min.js"></script>
 	<script src="/administration/program/assets/js/pages/dashboard-ecommerce.init.js"></script>
 	<script src="/administration/program/assets/js/app.js"></script>
+	<script>
+	window.adminPost = function (url) {
+		var f = document.createElement('form');
+		f.method = 'post';
+		f.action = url;
+		var tok = document.querySelector('meta[name="_csrf"]');
+		var par = document.querySelector('meta[name="_csrf_parameter"]');
+		if (tok && par) {
+			var i = document.createElement('input');
+			i.type = 'hidden';
+			i.name = par.getAttribute('content');
+			i.value = tok.getAttribute('content');
+			f.appendChild(i);
+		}
+		document.body.appendChild(f);
+		f.submit();
+	};
+	</script>
 </th:block>
 </body>
 

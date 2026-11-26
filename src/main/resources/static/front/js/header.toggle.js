@@ -1,6 +1,3 @@
-/* =======================================================
- * Desktop only: Mega menu open/close + depth hover
- * ======================================================= */
 document.addEventListener('DOMContentLoaded', () => {
   const mqDesktop = window.matchMedia('(min-width: 991px)');
   const isDesktop = () => mqDesktop.matches;
@@ -90,7 +87,6 @@ document.addEventListener('DOMContentLoaded', () => {
     mqDesktop.addEventListener?.('change', update);
   })();
 
-  /* 2) Mega menu 내부 다단(depthed) 호버 연동 */
   (function initDepth(){
     const PANEL_IDS = ['product-items', 'brands-items'];
 
