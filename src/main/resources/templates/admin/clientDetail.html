@@ -28,61 +28,61 @@
                                     <div class="form">
                                         <form class="cmxform form-horizontal style-form" method="post" action="/admin/clientUpdate">
                                             <div class="form-group ">
-                                                <label for="cname" class="control-label col-lg-2"># 고객이름</label>
+                                                <label for="name" class="control-label col-lg-2"># 고객이름</label>
                                                 <div class="col-lg-10">
                                                     <input class="form-control" 
                                                     type="text" 
                                                     th:value="${client.name}"
-                                                    name="name"/>
+                                                    id="name" name="name"/>
                                                     <input type="hidden"
                                                     th:value="${client.id}"
                                                     name="id">
                                                 </div>
                                             </div>
                                             <div class="form-group ">
-                                                <label for="email" class="control-label col-lg-2"># 고객업체명</label>
+                                                <label for="company" class="control-label col-lg-2"># 고객업체명</label>
                                                 <div class="col-lg-10">
                                                     <input 
                                                     class="form-control" 
                                                     type="text"
-                                                    name="company"
+                                                    id="company" name="company"
                                                     th:value="${client.company}"/>
                                                 </div>
                                             </div>
                                             <div class="form-group ">
-                                                <label for="email" class="control-label col-lg-2"># 고객연락처</label>
+                                                <label for="phone" class="control-label col-lg-2"># 고객연락처</label>
                                                 <div class="col-lg-10">
                                                     <input 
                                                     class="form-control" 
                                                     type="text"
-                                                    name="phone"
+                                                    id="phone" name="phone"
                                                     th:value="${client.phone}"/>
                                                 </div>
                                             </div>
                                             <div class="form-group ">
-                                                <label for="curl" class="control-label col-lg-2"># 고객이메일</label>
+                                                <label for="email" class="control-label col-lg-2"># 고객이메일</label>
                                                 <div class="col-lg-10">
                                                     <input 
                                                     class="form-control" 
                                                     type="text"
-                                                    name="email"
+                                                    id="email" name="email"
                                                     th:value="${client.email}"/>
                                                 </div>
                                             </div>
                                              <div class="form-group ">
-                                                <label for="curl" class="control-label col-lg-2"># 남김말</label>
+                                                <label for="comment" class="control-label col-lg-2"># 남김말</label>
                                                 <div class="col-lg-10">
                                                     <textarea 
                                                     class="form-control" 
                                                     th:text="${client.comment}"
-                                                    name="comment"></textarea>
+                                                    id="comment" name="comment"></textarea>
                                                 </div>
                                             </div>
                                             <!-- 첨부가 없으면 줄째로 숨긴다.
                                                  예전에는 조건 없이 그려서, 첨부를 안 붙인 문의에도
                                                  글자 없는 링크가 떠 있었고 누르면 0바이트 파일이 내려왔다. -->
                                             <div class="form-group " th:if="${!#strings.isEmpty(client.filename)}">
-                                                <label for="curl" class="control-label col-lg-2"># 고객파일</label>
+                                                <label class="control-label col-lg-2"># 고객파일</label>
                                                 <div class="col-lg-10">
                                                     <a th:href="@{|/admin/fileDownload/${client.id}|}"><span class="task-title-sp" th:text="${client.filename}"></span></a>
                                                 </div>

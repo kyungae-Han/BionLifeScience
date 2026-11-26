@@ -1,6 +1,6 @@
-(document.querySelectorAll("[toast-list]") ||
-  document.querySelectorAll("[data-choices]") ||
-  document.querySelectorAll("[data-provider]")) &&
+(document.querySelectorAll("[toast-list]").length ||
+  document.querySelectorAll("[data-choices]").length ||
+  document.querySelectorAll("[data-provider]").length) &&
   (document.writeln(
     "<script type='text/javascript' src='https://cdn.jsdelivr.net/npm/toastify-js'></script>"
   ),

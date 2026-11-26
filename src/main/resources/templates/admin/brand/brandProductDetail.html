@@ -110,7 +110,7 @@
 								</div>
 								<div class="form-group has-success">
 									<label class="col-sm-2 control-label col-lg-2"
-										for="inputSuccess"># 상품명</label>
+										for="subject"># 상품명</label>
 									<div class="col-lg-10">
 										<input 
 										type="text" 
@@ -157,7 +157,7 @@
 										<input type="hidden" id="searchKeyword" name="searchKeyword" th:value="${product.searchKeyword}">
 										<div class="keyword-box">
 											<div class="keyword-list"></div>
-											<input type="text" class="form-control keyword-input"
+											<input id="keywordInput" type="text" class="form-control keyword-input"
 											       data-keyword-target="searchKeyword"
 											       placeholder="키워드를 적고 엔터를 누르세요. 예) 단밀">
 										</div>
@@ -210,7 +210,7 @@
 								
 								<!-- 제품 INFO 입력 -->
 								<div class="form-group has-success">
-								  <label class="col-sm-2 control-label col-lg-2" for="inputSuccess"># 제품 상세 정보</label>
+								  <label class="col-sm-2 control-label col-lg-2"># 제품 상세 정보</label>
 								  <div class="col-lg-10 form-inline" id="info-wrap">
 								
 								

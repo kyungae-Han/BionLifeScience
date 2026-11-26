@@ -20,7 +20,7 @@
 
 						<div class="row mt">
 							<div class="col-md-12">
-						<div class="form-panel" id="brandPanel">
+						<div class="form-panel">
 							<form 
 							role="form" 
 							class="form-horizontal style-form" 
@@ -146,7 +146,7 @@
 								</div>
 
 								<div class="form-group ">
-									<label for="lastname" class="control-label col-lg-2">브랜드 삭제</label>
+									<label for="brandPanel" class="control-label col-lg-2">브랜드 삭제</label>
 									<div class="col-lg-10">
 										<select class="form-control" id="brandPanel">	
 											<option value="">=== 브랜드 선택 ===</option>
@@ -201,6 +201,7 @@
 		  const img        = document.getElementById('visualPreview');
 		  const removeBtn  = document.getElementById('visualRemoveBtn');
 		  const existing   = document.getElementById('visualExisting')?.value || '';
+		  if (!input || !wrap || !img || !removeBtn) return;
 		
 		  // 수정 화면에서 기존 비주얼 이미지가 있을 경우 초기 표시
 		  if (existing) {
