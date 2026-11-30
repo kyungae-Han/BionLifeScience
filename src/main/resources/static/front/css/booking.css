@@ -311,6 +311,7 @@
 .bk-scope .calc { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
 .bk-scope .controls { display: grid; gap: 16px; align-content: start; min-width: 0; }
 .bk-scope .field { display: grid; gap: 6px; }
+.bk-scope .field[hidden] { display: none; }
 .bk-scope .bk-field-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .bk-scope .field label { font-size: 14px; color: var(--muted); }
 .bk-scope .bk-stepper {

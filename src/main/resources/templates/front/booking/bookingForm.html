@@ -88,6 +88,20 @@
 							<p class="small" id="typeDesc" role="status"></p>
 						</div>
 
+						<div class="bk-group" data-when="VISIT VISIT_SELF">
+							<span class="bk-sub" th:text="#{booking.sub.duration}">측정 시간</span>
+							<div class="types" role="radiogroup" th:aria-label="#{booking.sub.duration}">
+								<label class="type">
+									<input type="radio" name="visitDuration" value="HALF" id="durHalf">
+									<span class="box" th:text="#{booking.duration.half}">반일 (4시간)</span>
+								</label>
+								<label class="type">
+									<input type="radio" name="visitDuration" value="FULL" id="durFull" checked>
+									<span class="box" th:text="#{booking.duration.full}">종일 (8시간)</span>
+								</label>
+							</div>
+						</div>
+
 						<div class="bk-group">
 							<span class="bk-sub" th:text="#{booking.step2}">측정 조건</span>
 							<div id="quoteCalc"></div>

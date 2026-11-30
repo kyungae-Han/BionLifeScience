@@ -95,6 +95,7 @@
 		if ($('needType')) { $('needType').style.display = type ? 'none' : ''; }
 		if ($('typeDesc')) { $('typeDesc').textContent = type ? (CFG.typeDesc[type] || '') : ''; }
 		if (calc && type) { calc.setType(type); }
+		applyDuration();
 		if (!isVisit()) { clearWish(); }
 		loadCalendar();
 		renderShip();
@@ -102,6 +103,45 @@
 	form.querySelectorAll('input[name=bookingType]').forEach(function (r) {
 		r.addEventListener('change', applyType);
 	});
+
+	// 3-1) 반일이면 4시간 줄만, 종일이면 8시간 줄만 남긴다.
+	// 둘 다 0 보다 크면 희망 시간대에 오전·오후·종일이 모두 열려 헷갈린다
+	// (allowedKinds 참고). 한쪽만 쓰게 해서 고를 칸을 하나로 좁힌다.
+	form.querySelectorAll('input[name=visitDuration]').forEach(function (r) {
+		r.addEventListener('change', applyDuration);
+	});
+
+	function currentDuration() {
+		var picked = form.querySelector('input[name=visitDuration]:checked');
+		return picked ? picked.value : null;
+	}
+
+	function applyDuration() {
+		if (!isVisit()) { return; }
+		var full = currentDuration() === 'FULL';
+
+		hideField('visit4hCount', full);
+		hideField('visit8hCount', !full);
+
+		setCount('visit4hCount', full ? 0 : Math.max(1, num('visit4hCount')));
+		setCount('visit8hCount', full ? Math.max(1, num('visit8hCount')) : 0);
+
+		if (state.selSlot && allowedKinds().indexOf(state.selSlot) < 0) { clearWish(); }
+	}
+
+	function hideField(name, hidden) {
+		var el = field(name);
+		var row = el ? el.closest('.field') : null;
+		if (row) { row.hidden = hidden; }
+	}
+
+	/** 값을 바꾸고 계산기에게 알린다. 숫자만 바꾸면 금액도 단추 잠김도 따라오지 않는다 */
+	function setCount(name, value) {
+		var el = field(name);
+		if (!el || Number(el.value) === value) { return; }
+		el.value = value;
+		el.dispatchEvent(new Event('input', { bubbles: true }));
+	}
 
 	// 4) 달력
 	function stateOf(date, half) {

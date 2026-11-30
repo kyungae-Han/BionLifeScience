@@ -32,7 +32,6 @@ import com.dev.BionLifeScienceWeb.service.booking.BookingAvailabilityService;
 import com.dev.BionLifeScienceWeb.service.booking.BookingIcalAccess;
 import com.dev.BionLifeScienceWeb.service.booking.BookingService;
 import com.dev.BionLifeScienceWeb.service.booking.BookingSettingService;
-import com.dev.BionLifeScienceWeb.service.booking.HiworksNotifyService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -58,7 +57,6 @@ public class BookingAdminController {
 	private final BookingSettingService settingService;
 	private final BookingAvailabilityService availabilityService;
 	private final BookingIcalAccess icalAccess;
-	private final HiworksNotifyService hiworksNotifyService;
 	private final AnalysisBookingRepository bookingRepository;
 	private final AnalysisBookingHistoryRepository historyRepository;
 
@@ -176,7 +174,6 @@ public class BookingAdminController {
 		model.addAttribute("icalUrl", icalAccess.subscriptionUrl());
 		model.addAttribute("icalConfigured", icalAccess.isConfigured());
 		model.addAttribute("icalFromEnv", icalAccess.isFromEnvironment());
-		model.addAttribute("hiworksConfigured", hiworksNotifyService.isConfigured());
 		model.addAttribute("thisMonth", YearMonth.from(availabilityService.today()).toString());
 		return "admin/booking/bookingSetting";
 	}
