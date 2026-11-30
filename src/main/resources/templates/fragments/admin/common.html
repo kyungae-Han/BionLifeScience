@@ -108,6 +108,14 @@
 								<li><a href="/admin/certificationManager">인증서 관리</a></li>
 							</ul>
 						</li>
+						<li class="sub-menu" th:if="${@adminMenu.can('booking')}"><a th:classappend="${code} == 'booking' ? 'active' : ''"  href="javascript:;"> <i
+								class="fa fa-calendar"></i> <span>장비측정 예약</span>
+						</a>
+							<ul class="sub">
+								<li><a href="/admin/booking/manager">예약 관리</a></li>
+								<li><a href="/admin/booking/setting">예약 설정</a></li>
+							</ul>
+						</li>
 						<li th:if="${@adminMenu.can('namecard')}"><a th:classappend="${code} == 'namecard' ? 'active' : ''"  href="/admin/namecardManager"> <i
 								class="fa fa-user"></i> <span>디지털 명함 관리</span>
 						</a>

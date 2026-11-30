@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin/common :: headMenu}">
+</head>
+
+<style>
+/* 예약 상세. 왼쪽은 신청 내용, 오른쪽은 담당자가 누르는 자리다. */
+
+.bkd-shell { display: flex; gap: 14px; align-items: flex-start; }
+.bkd-main { flex: 1 1 560px; min-width: 420px; }
+.bkd-side { flex: 0 0 360px; }
+
+@media (max-width: 1180px) {
+	.bkd-shell { flex-wrap: wrap; }
+	.bkd-main, .bkd-side { flex: 1 1 100%; min-width: 0; }
+}
+
+.bkd-dl { display: grid; grid-template-columns: 136px 1fr; margin: 0; font-size: 12.5px; }
+.bkd-dl dt {
+	padding: 8px 12px; background: var(--bn-surface-2); color: var(--bn-ink-3);
+	border-top: 1px solid var(--bn-line-3); font-weight: 500;
+}
+.bkd-dl dd {
+	padding: 8px 12px; margin: 0; color: var(--bn-ink);
+	border-top: 1px solid var(--bn-line-3); word-break: break-all;
+}
+.bkd-dl > dt:first-of-type, .bkd-dl > dd:first-of-type { border-top: 0; }
+
+.bkd-act { padding: 14px; border-top: 1px solid var(--bn-line-3); }
+.bkd-act:first-child { border-top: 0; }
+.bkd-act h5 { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--bn-ink); }
+.bkd-act .row-line { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.bkd-act .row-line + .row-line { margin-top: 8px; }
+.bkd-act input, .bkd-act select, .bkd-act textarea { font-size: 12.5px; }
+.bkd-act textarea { min-height: 62px; }
+.bkd-act .note { font-size: 11.5px; color: var(--bn-ink-3); margin: 8px 0 0; line-height: 1.6; }
+
+.bkd-hist { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
+.bkd-hist li { padding: 9px 14px; border-top: 1px solid var(--bn-line-3); }
+.bkd-hist li:first-child { border-top: 0; }
+.bkd-hist .when { color: var(--bn-ink-4); font-size: 11.5px; }
+.bkd-hist .who { color: var(--bn-ink-3); font-size: 11.5px; }
+.bkd-hist .why { color: var(--bn-ink-2); display: block; margin-top: 2px; }
+
+.bkd-money td { font-size: 12.5px; padding: 4px 0; }
+.bkd-money td.amt { text-align: right; font-variant-numeric: tabular-nums; }
+.bkd-money tr.sum td { border-top: 1px solid var(--bn-line-2); padding-top: 8px; font-weight: 700; color: var(--bn-accent); }
+
+.bk-chip {
+	display: inline-block; padding: 2px 8px; border-radius: 10px;
+	font-size: 11px; font-weight: 600; background: var(--bn-surface-3); color: var(--bn-ink-2);
+}
+.bk-chip.open   { background: var(--bn-accent-bg); color: var(--bn-accent); }
+.bk-chip.done   { background: #e8f3ec; color: #1d7a3f; }
+.bk-chip.closed { background: #f6e9e8; color: #a8372f; }
+</style>
+
+<body>
+	<section id="container">
+
+		<th:block th:replace="~{fragments/admin/common :: topBar}"></th:block>
+
+		<th:block th:replace="~{fragments/admin/common :: sideMenu('booking')}"></th:block>
+
+		<section id="main-content">
+			<section class="wrapper">
+				<div class="row mt">
+					<div class="col-lg-12">
+						<h4>
+							<i class="fa fa-angle-right"></i>
+							<span th:text="${booking.bookingNo}">BK20261127-0001</span>
+							<span class="bk-chip"
+								  th:classappend="${booking.status.isOpen()} ? 'open' : (${booking.status.isClosed()} ? 'closed' : 'done')"
+								  th:text="${booking.status.koLabel}">접수</span>
+						</h4>
+						<p style="color:#8a92a0; font-size:12.5px; margin:-4px 0 12px;">
+							<a href="/admin/booking/manager">&larr; 목록으로</a>
+						</p>
+
+						<div th:if="${bookingMessage}" class="alert alert-success" th:text="${bookingMessage}"></div>
+						<div th:if="${bookingError}" class="alert alert-danger" th:text="${bookingError}"></div>
+
+						<div class="bkd-shell">
+
+							<!-- 왼쪽: 신청 내용 -->
+							<div class="bkd-main">
+								<div class="content-panel">
+									<h4 style="padding:12px 14px 0; margin:0; font-size:13px">신청 내용</h4>
+									<dl class="bkd-dl" style="margin-top:10px">
+										<dt>신청 유형</dt>
+										<dd>
+											<span th:text="${booking.bookingType.koLabel}">방문 측정</span>
+											<span th:if="${booking.urgent}" class="bk-chip closed">긴급 희망</span>
+										</dd>
+
+										<dt>회사명</dt>
+										<dd th:text="${booking.companyName}">회사</dd>
+										<dt>신청자</dt>
+										<dd th:text="${booking.applicantName}">이름</dd>
+										<dt>연락처</dt>
+										<dd th:text="${booking.phone}">010-0000-0000</dd>
+										<dt>이메일</dt>
+										<dd th:text="${booking.email}">mail@example.com</dd>
+
+										<dt>측정 조건</dt>
+										<dd>
+											<th:block th:if="${booking.bookingType.name() == 'SHIP'}">
+												시료 <span th:text="${booking.sampleCount}">0</span>개
+												<span th:if="${booking.extraPointSets > 0}">
+													/ 추가 10지점 <span th:text="${booking.extraPointSets}">0</span>묶음
+												</span>
+											</th:block>
+											<th:block th:unless="${booking.bookingType.name() == 'SHIP'}">
+												<span th:if="${booking.visit4hCount > 0}">4시간 <span th:text="${booking.visit4hCount}">0</span>회</span>
+												<span th:if="${booking.visit8hCount > 0}">8시간 <span th:text="${booking.visit8hCount}">0</span>회</span>
+											</th:block>
+											<span th:if="${booking.reportCount > 0}">/ 리포트 <span th:text="${booking.reportCount}">0</span>건</span>
+										</dd>
+
+										<dt th:if="${booking.shipDate != null}">발송 예정일</dt>
+										<dd th:if="${booking.shipDate != null}" th:text="${booking.shipDate}">2026-12-01</dd>
+
+										<dt th:if="${booking.wishDate != null}">희망 일정</dt>
+										<dd th:if="${booking.wishDate != null}">
+											<strong th:text="${booking.wishDate}">2026-12-01</strong>
+											<span th:if="${booking.wishSlot != null}" th:text="${booking.wishSlot.koLabel}">오전</span>
+										</dd>
+
+										<dt>확정 일정</dt>
+										<dd>
+											<th:block th:if="${booking.confirmedDate != null}">
+												<strong th:text="${booking.confirmedDate}">2026-12-01</strong>
+												<span th:if="${booking.confirmedSlot != null}" th:text="${booking.confirmedSlot.koLabel}">오전</span>
+											</th:block>
+											<span th:if="${booking.confirmedDate == null}" style="color:var(--bn-ink-4)">아직 없음</span>
+										</dd>
+
+										<dt th:if="${booking.sampleNote != null}">메모 (고객)</dt>
+										<dd th:if="${booking.sampleNote != null}" style="white-space:pre-line" th:text="${booking.sampleNote}"></dd>
+
+										<dt th:if="${booking.rejectReason != null}">반려 사유</dt>
+										<dd th:if="${booking.rejectReason != null}" th:text="${booking.rejectReason}"></dd>
+										<dt th:if="${booking.cancelReason != null}">취소 사유</dt>
+										<dd th:if="${booking.cancelReason != null}" th:text="${booking.cancelReason}"></dd>
+
+										<dt>신청일</dt>
+										<dd th:text="${booking.createdAt != null} ? ${#temporals.format(booking.createdAt, 'yyyy-MM-dd HH:mm')} : ''"></dd>
+									</dl>
+								</div>
+
+								<div class="content-panel" style="padding:14px">
+									<h4 style="margin:0 0 10px; font-size:13px">예상 금액 (접수 때 서버가 계산한 값)</h4>
+									<table class="bkd-money" style="width:100%">
+										<tbody>
+											<tr>
+												<td>합계 (VAT 별도)</td>
+												<td class="amt" th:text="${#numbers.formatInteger(booking.quoteSubtotal, 0, 'COMMA')} + '원'">0원</td>
+											</tr>
+											<tr>
+												<td>부가세</td>
+												<td class="amt" th:text="${#numbers.formatInteger(booking.quoteVat, 0, 'COMMA')} + '원'">0원</td>
+											</tr>
+											<tr class="sum">
+												<td>VAT 포함</td>
+												<td class="amt" th:text="${#numbers.formatInteger(booking.quoteTotal, 0, 'COMMA')} + '원'">0원</td>
+											</tr>
+										</tbody>
+									</table>
+									<p style="font-size:11.5px; color:var(--bn-ink-3); margin:10px 0 0; line-height:1.6">
+										긴급 할증은 이 금액에 들어 있지 않다. 긴급 희망 표시가 있으면 견적으로 따로 안내한다.
+										지그 제작비도 포함되어 있지 않다.
+									</p>
+								</div>
+
+								<div class="content-panel">
+									<h4 style="padding:12px 14px 10px; margin:0; font-size:13px">상태 이력</h4>
+									<ul class="bkd-hist">
+										<li th:each="h : ${histories}">
+											<span class="when" th:text="${h.createdAt != null} ? ${#temporals.format(h.createdAt, 'yyyy-MM-dd HH:mm')} : ''"></span>
+											<strong th:text="${h.toStatus.koLabel}">접수</strong>
+											<span th:if="${h.fromStatus != null}" class="who" th:text="|(${h.fromStatus.koLabel} 에서)|"></span>
+											<span class="who" th:text="${h.changedBy != null} ? ${h.changedBy} : '고객'">고객</span>
+											<span class="why" th:if="${h.reason != null}" th:text="${h.reason}"></span>
+										</li>
+									</ul>
+								</div>
+							</div>
+
+							<!-- 오른쪽: 담당자 동작 -->
+							<div class="bkd-side">
+								<div class="form-panel" style="padding:0">
+
+									<div class="bkd-act">
+										<h5>확정 / 일정 변경</h5>
+										<form method="post"
+											  th:action="${booking.status.holdsSlot()} ? '/admin/booking/reschedule' : '/admin/booking/approve'">
+											<input type="hidden" name="bookingId" th:value="${booking.bookingId}">
+											<div class="row-line">
+												<input class="form-control" type="date" name="date" style="width:150px"
+													   th:value="${booking.confirmedDate}" th:min="${today}">
+												<select class="form-control" name="slot" style="width:100px">
+													<option th:each="k : ${slotKinds}" th:value="${k.name()}"
+															th:text="${k.koLabel}"
+															th:selected="${booking.confirmedSlot != null and k == booking.confirmedSlot}"></option>
+												</select>
+												<button type="submit" class="btn btn-theme"
+														th:text="${booking.status.holdsSlot()} ? '일정 변경' : '승인하고 확정'">승인하고 확정</button>
+											</div>
+											<p class="note">
+												확정하면 그 칸이 달력에서 마감된다. 종일은 오전·오후를 함께 잡는다.
+												발송 측정도 장비를 쓰므로 여기서 고른 칸이 그대로 막힌다.
+												방문 건은 신청이 들어온 순간부터 희망 칸을 잡고 있다.
+											</p>
+										</form>
+									</div>
+
+									<div class="bkd-act" th:if="${booking.status.isOpen()}">
+										<h5>반려</h5>
+										<form method="post" action="/admin/booking/reject">
+											<input type="hidden" name="bookingId" th:value="${booking.bookingId}">
+											<textarea class="form-control" name="reason" maxlength="500"
+													  placeholder="신청자에게 그대로 전달되는 사유입니다."></textarea>
+											<div class="row-line" style="margin-top:8px">
+												<button type="submit" class="btn btn-danger">반려</button>
+											</div>
+										</form>
+									</div>
+
+									<div class="bkd-act" th:unless="${booking.status.isClosed()}">
+										<h5>취소</h5>
+										<form method="post" action="/admin/booking/cancel">
+											<input type="hidden" name="bookingId" th:value="${booking.bookingId}">
+											<textarea class="form-control" name="reason" maxlength="500"
+													  placeholder="취소 사유를 적어 주세요."></textarea>
+											<div class="row-line" style="margin-top:8px">
+												<button type="submit" class="btn btn-danger">취소 처리</button>
+											</div>
+											<p class="note">잡고 있던 달력 칸이 풀린다.</p>
+										</form>
+									</div>
+
+									<div class="bkd-act" th:unless="${booking.status.isClosed()}">
+										<h5>진행 단계</h5>
+										<form method="post" action="/admin/booking/status">
+											<input type="hidden" name="bookingId" th:value="${booking.bookingId}">
+											<div class="row-line">
+												<select class="form-control" name="to" style="width:170px">
+													<option th:each="s : ${nextStatuses}" th:value="${s.name()}"
+															th:text="${s.koLabel}"></option>
+												</select>
+												<button type="submit" class="btn btn-primary">바꾸기</button>
+											</div>
+											<textarea class="form-control" name="note" maxlength="500" style="margin-top:8px"
+													  placeholder="신청자에게 함께 보낼 안내 (견적 금액·일정 등). 비워도 됩니다."></textarea>
+											<p class="note">
+												견적·일정 안내는 이 글이 그대로 메일에 들어간다.
+												검토 중·시료 수령·측정 완료·결과 회신은 메일을 보내지 않고 이력만 남는다.
+											</p>
+										</form>
+									</div>
+
+									<div class="bkd-act">
+										<h5>담당자 메모</h5>
+										<form method="post" action="/admin/booking/memo">
+											<input type="hidden" name="bookingId" th:value="${booking.bookingId}">
+											<textarea class="form-control" name="memo" maxlength="4000"
+													  th:text="${booking.adminMemo}"></textarea>
+											<div class="row-line" style="margin-top:8px">
+												<button type="submit" class="btn btn-theme">메모 저장</button>
+											</div>
+											<p class="note">고객에게 나가지 않는다. 메일도 알림도 보내지 않는다.</p>
+										</form>
+									</div>
+
+								</div>
+							</div>
+
+						</div>
+					</div>
+				</div>
+			</section>
+		</section>
+
+		<th:block th:replace="~{fragments/admin/common :: scriptSrc}"></th:block>
+	</section>
+	<script th:src="@{/administration/app/bookingManager.js}"></script>
+</body>
+</html>

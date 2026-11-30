@@ -1,5 +1,7 @@
 package com.dev.BionLifeScienceWeb.service;
 
+import com.dev.BionLifeScienceWeb.util.FileNames;
+
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
@@ -65,7 +67,7 @@ public class BannerService {
 	    if (files.size() == 1) {
 	        MultipartFile file = files.get(0);
 	        webFileName = file.getOriginalFilename();
-	        webSavedName = generatedString + "_web_" + webFileName;
+	        webSavedName = generatedString + "_web" + FileNames.ext(webFileName);
 
 	        String fileSavePath = ("local".equals(env) ? absolutePath + path : path) + "/" + webSavedName;
 
@@ -84,9 +86,9 @@ public class BannerService {
 	        MultipartFile mobileFile = files.get(1);
 
 	        webFileName = webFile.getOriginalFilename();
-	        webSavedName = generatedString + "_web_" + webFileName;
+	        webSavedName = generatedString + "_web" + FileNames.ext(webFileName);
 	        mobileFileName = mobileFile.getOriginalFilename();
-	        mobileSavedName = generatedString + "_mobile_" + mobileFileName;
+	        mobileSavedName = generatedString + "_mobile" + FileNames.ext(mobileFileName);
 
 	        String webSavePath = ("local".equals(env) ? absolutePath + path : path) + "/" + webSavedName;
 	        String mobileSavePath = ("local".equals(env) ? absolutePath + path : path) + "/" + mobileSavedName;
@@ -153,7 +155,7 @@ public class BannerService {
 	    // WEB
 	    if (webFile != null && !webFile.isEmpty()) {
 	        String fileName = webFile.getOriginalFilename();
-	        String savedName = randomStr + "_web_" + fileName;
+	        String savedName = randomStr + "_web" + FileNames.ext(fileName);
 	        String savePath = ("local".equals(env) ? absolutePath + path : path) + "/" + savedName;
 
 	        webFile.transferTo(new File(savePath));
@@ -165,7 +167,7 @@ public class BannerService {
 	    // MOBILE
 	    if (mobileFile != null && !mobileFile.isEmpty()) {
 	        String fileName = mobileFile.getOriginalFilename();
-	        String savedName = randomStr + "_mobile_" + fileName;
+	        String savedName = randomStr + "_mobile" + FileNames.ext(fileName);
 	        String savePath = ("local".equals(env) ? absolutePath + path : path) + "/" + savedName;
 
 	        mobileFile.transferTo(new File(savePath));

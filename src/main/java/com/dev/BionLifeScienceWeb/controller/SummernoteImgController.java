@@ -7,6 +7,7 @@ import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -26,6 +27,28 @@ public class SummernoteImgController{
 
 		@Value("${spring.upload.path}")
 		private String commonPath;
+
+	/**
+	 * 저장할 파일 이름을 만든다. 올린 이름은 확장자만 쓰고 버린다.
+	 *
+	 * 올린 이름을 그대로 쓰면 한글이 든 이름에서 운영 서버가 500 을 낸다.
+	 * 리눅스 JVM 의 파일명 인코딩이 ASCII 라 java.nio 가 경로로 바꾸지 못하고
+	 * InvalidPathException 을 던진다 (2026-11-30 운영 로그 확인).
+	 * 윈도우 로컬에서는 통과해서 로컬 테스트로는 잡히지 않는다.
+	 *
+	 * 배너·회사소개·페이지 비주얼 업로드와 같은 방식이다.
+	 */
+	private String savedName(String original) throws IOException {
+		String lower = original == null ? "" : original.toLowerCase();
+
+		if (!(lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".png")
+				|| lower.endsWith(".gif") || lower.endsWith(".webp"))) {
+			throw new IOException("허용되지 않는 이미지 확장자입니다.");
+		}
+
+		String ext = lower.substring(lower.lastIndexOf('.'));
+		return UUID.randomUUID().toString().replace("-", "") + ext;
+	}
 	
 	 	@GetMapping("/upload/notice/editor/{dateDir}/{fileName:.+}")
 		public ResponseEntity<Resource> getNoticeImage(
@@ -64,9 +87,8 @@ public class SummernoteImgController{
 			String today = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
 			
 			String original = file.getOriginalFilename() == null ? "file" : file.getOriginalFilename();
-			original = Paths.get(original).getFileName().toString();
 			
-			String fileName = System.currentTimeMillis() + "_" + original;
+			String fileName = savedName(original);
 
 		    // 저장 경로 (서버 내부)
 		    Path saveDir  = Paths.get(System.getProperty("user.dir"), "upload", "front", "images", "notice","editor" ,today);
@@ -122,16 +144,9 @@ public class SummernoteImgController{
 	    public Map<String, String> uploadPageImage(@RequestParam("file") MultipartFile file) throws IOException {
 
 	        String original = file.getOriginalFilename() == null ? "file" : file.getOriginalFilename();
-	        original = Paths.get(original).getFileName().toString();
-	        String lower = original.toLowerCase();
-
-	        if (!(lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".png")
-	                || lower.endsWith(".gif") || lower.endsWith(".webp"))) {
-	            throw new IOException("허용되지 않는 이미지 확장자입니다.");
-	        }
 
 	        String today = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
-	        String fileName = System.currentTimeMillis() + "_" + original;
+	        String fileName = savedName(original);
 
 	        Path saveDir = Paths.get(System.getProperty("user.dir"),
 	                "upload", "front", "images", "page", "editor", today);
@@ -156,16 +171,9 @@ public class SummernoteImgController{
 		public Map<String, String> uploadBrandProductImage(@RequestParam("file") MultipartFile file) throws IOException {
 
 		    String original = file.getOriginalFilename() == null ? "file" : file.getOriginalFilename();
-		    original = Paths.get(original).getFileName().toString();
-		    String lower = original.toLowerCase();
-
-		    if (!(lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".png")
-		            || lower.endsWith(".gif") || lower.endsWith(".webp"))) {
-		        throw new IOException("허용되지 않는 이미지 확장자입니다.");
-		    }
 
 		    String today = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
-		    String fileName = System.currentTimeMillis() + "_" + original;
+		    String fileName = savedName(original);
 
 		    // 제품 이미지와 같은 업로드 폴더 아래에 둔다. /upload/** 로 그대로 나간다.
 		    Path saveDir = Paths.get(commonPath, "brandproduct", "editor", today)

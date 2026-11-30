@@ -1,0 +1,60 @@
+<!doctype html>
+<!--/* 접수 완료. 예약번호만 보여 준다 — 주소에 번호만 넣으면 열리는 화면이라 신청자 정보를 내려보내지 않는다 */-->
+<html dir="ltr" lang="ko" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{/fragments/front/common :: headSrc(#{booking.done.title})}">
+</head>
+
+<link rel="stylesheet" th:href="@{/front/css/booking.css}">
+
+<body class="stretched">
+<div id="wrapper" class="clearfix">
+
+	<th:block th:replace="~{/fragments/front/common :: headerSrc(false, ${menuList})}"></th:block>
+
+	<section id="snb" class="clearfix p-lg-4">
+		<ol class="breadcrumb mb-0">
+			<li class="breadcrumb-item"><a href="/index" th:text="#{booking.breadcrumb.home}">메인</a></li>
+			<li class="breadcrumb-item active" th:text="#{booking.breadcrumb.current}">장비측정 예약</li>
+		</ol>
+	</section>
+
+	<div class="bk-scope">
+	<div class="wrap">
+
+
+	<section class="done">
+		<div class="mark">&#10003;</div>
+		<h1 th:text="#{booking.done.title}">신청이 접수되었습니다</h1>
+		<p class="lead" style="text-align:center" th:text="#{booking.done.lead}">
+			담당자가 확인한 뒤 가능한 일정과 금액을 메일로 안내드립니다.
+		</p>
+
+		<div class="no" th:if="${bookingNo}">
+			<span th:text="#{booking.done.no}">예약번호</span>
+			<strong th:text="${bookingNo}">BK20261130-0001</strong>
+		</div>
+
+		<div class="actions">
+			<a class="btn" href="/index" th:text="#{booking.done.home}">메인으로</a>
+			<a class="btn ghost" href="/analysis-service/booking" th:text="#{booking.done.again}">새 신청 쓰기</a>
+		</div>
+	</section>
+
+	<section style="display:grid;gap:12px">
+		<h2 th:text="#{booking.rules.title}">알아 두실 점</h2>
+		<ul class="rules">
+			<li th:text="#{booking.done.rule.1}">접수 안내 메일을 보내 드렸습니다. 오지 않으면 스팸함을 확인해 주세요.</li>
+			<li th:text="#{booking.rules.1}">신청은 접수일 뿐이고, 담당자가 확인해 일정을 안내한 뒤 확정됩니다.</li>
+			<li th:text="#{booking.done.rule.2}">일정이나 내용을 바꾸셔야 하면 예약번호와 함께 아래 연락처로 알려 주세요.</li>
+		</ul>
+	</section>
+
+	</div>
+	</div>
+
+	<th:block th:replace="~{/fragments/front/common :: quickSrc}"></th:block>
+	<th:block th:replace="~{/fragments/front/common :: footerSrc}"></th:block>
+</div>
+<th:block th:replace="~{/fragments/front/common :: scriptSrc}"></th:block>
+</body>
+</html>

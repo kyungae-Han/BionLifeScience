@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="prices">
+<script th:inline="javascript">
+	window.BION_PRICES = {
+		shipSample:     /*[[${setting.shipSamplePrice}]]*/ 0,
+		shipExtraPoint: /*[[${setting.shipExtraPointPrice}]]*/ 0,
+		visit4h:        /*[[${setting.visit4hPrice}]]*/ 0,
+		visit8h:        /*[[${setting.visit8hPrice}]]*/ 0,
+		report:         /*[[${setting.reportPrice}]]*/ 0,
+		visitSelfRate:  /*[[${setting.visitSelfRate}]]*/ 1,
+		vatPercent:     /*[[${setting.vatPercent}]]*/ 0,
+		urgentPercent:  /*[[${setting.urgentPercent}]]*/ 0,
+		typeLabels: {
+			SHIP:       /*[[#{booking.type.ship}]]*/ '',
+			VISIT:      /*[[#{booking.type.visit}]]*/ '',
+			VISIT_SELF: /*[[#{booking.type.visitSelf}]]*/ ''
+		},
+		labels: {
+			sampleCount:     /*[[#{booking.cond.sample}]]*/ '',
+			extraPointSets:  /*[[#{booking.cond.extraPoint}]]*/ '',
+			visit4hCount:    /*[[#{booking.cond.visit4h}]]*/ '',
+			visit8hCount:    /*[[#{booking.cond.visit8h}]]*/ '',
+			reportCount:     /*[[#{booking.cond.report}]]*/ '',
+			urgent:          /*[[#{booking.cond.urgent}]]*/ '',
+			sample:          /*[[#{booking.calc.line.sample}]]*/ '',
+			extraPoint:      /*[[#{booking.calc.line.extraPoint}]]*/ '',
+			visit4h:         /*[[#{booking.calc.line.visit4h}]]*/ '',
+			visit8h:         /*[[#{booking.calc.line.visit8h}]]*/ '',
+			visitSelf:       /*[[#{booking.calc.line.visitSelf}]]*/ '',
+			report:          /*[[#{booking.calc.line.report}]]*/ '',
+			estimateCaption: /*[[#{booking.calc.caption}]]*/ '',
+			wonUnit:         /*[[#{booking.calc.won}]]*/ '',
+			withVat:         /*[[#{booking.calc.withVat}]]*/ '',
+			more:            /*[[#{booking.calc.more}]]*/ '',
+			less:            /*[[#{booking.calc.less}]]*/ ''
+		},
+		guides: {
+			urgent: /*[[${@bookingSetting.urgentGuide()}]]*/ ''
+		}
+	};
+</script>
+</th:block>
+</body>
+</html>

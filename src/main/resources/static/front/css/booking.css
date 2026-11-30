@@ -1,0 +1,383 @@
+/* =====================================================================
+ * 장비측정 예약 화면
+ *
+ * 아래 "원본" 구역은 optomation.dev/pa-micro-N/schedule/ (광학솔루션사업부
+ * 장동훈 부장) 의 CSS 를 **손대지 않고 그대로** 옮긴 것이다.
+ * 정리하거나 규칙을 합치지 않았다 (CLAUDE.md §6).
+ *
+ * 우리 화면에만 필요한 것은 맨 아래 "바이온에서 더한 것" 에 따로 쌓고,
+ * 원본 규칙을 덮어쓰는 것은 "바이온에서 바꾼 것" 에 모아 두었다.
+ * 그래야 원본이 바뀌었을 때 무엇이 다른지 한눈에 보인다.
+ * ===================================================================== */
+
+
+/* ─── 원본 (optomation.dev/pa-micro-N/schedule/) ─────────────────── */
+
+/* 색·글꼴은 요금 페이지(/pa-micro-N/pricing/)와 같은 값을 쓴다 */
+.bk-scope {
+  --bg: #f4f6f8; --surface: #ffffff; --ink: #152238; --muted: #55627a; --line: #d9dfe7;
+  --accent: #0b4fd6; --accent-soft: #e5edff; --on-accent: #ffffff;
+  --open: #0b4fd6; --open-soft: #e5edff; --booked: #9aa5b6; --closed: #e3e7ed;
+  /* 글꼴은 사이트 표준인 Noto Sans KR 하나다. style.css 가 이미 받아 온다 */
+  --font-body: "Noto Sans KR", sans-serif;
+  --font-mono: "Noto Sans KR", sans-serif;
+}
+/* 다크 모드 블록은 쓰지 않는다 — 바이온 홈페이지는 밝은 화면 한 벌이다 */
+
+/* data-theme="dark" 블록도 쓰지 않는다 */
+
+.bk-scope * { box-sizing: border-box; }
+.bk-scope [hidden] { display: none !important; }
+.bk-scope { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+.bk-scope .wrap { max-width: 920px; margin: 0 auto; padding: 28px 20px 64px; display: grid; gap: 40px; }
+.bk-scope h1, .bk-scope h2, .bk-scope h3 { margin: 0; line-height: 1.3; }
+.bk-scope h1 { font-size: clamp(26px, 5vw, 36px); letter-spacing: -0.02em; }
+.bk-scope h2 { font-size: 20px; }
+.bk-scope p { margin: 0; }
+.bk-scope a { color: var(--accent); }
+.bk-scope .eyebrow { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.bk-scope .lead { font-size: 17px; color: var(--muted); max-width: 62ch; }
+.bk-scope .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.bk-scope header.top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 14px; font-size: 14.5px; }
+.bk-scope header.top a { color: inherit; text-decoration: none; }
+.bk-scope .intro { display: grid; gap: 12px; }
+.bk-scope .facts { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 4px 0 0; padding: 0; }
+.bk-scope .facts li { font-size: 14px; padding: 3px 11px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-weight: 500; }
+
+/* 달력 */
+.bk-scope .cal { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 14px; }
+.bk-scope .cal.is-locked { pointer-events: none; opacity: 0.6; }
+/* 막대가 없는 날짜 칸 (발송 예정일) */
+.bk-scope .day.plain { min-height: 44px; align-content: center; justify-items: center; grid-template-rows: auto; }
+.bk-scope .day.plain .d { font-size: 14px; }
+.bk-scope .day.plain.pick { color: var(--ink); font-weight: 500; border-color: var(--line); }
+.bk-scope .day.plain.pick:hover { border-color: var(--accent); background: var(--accent-soft); }
+.bk-scope .day.plain.sel { background: var(--accent); color: var(--on-accent); border-color: var(--accent); box-shadow: none; }
+.bk-scope .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bk-scope .cal-head h2 { font-family: var(--font-mono); font-weight: 500; }
+.bk-scope .nav { font: inherit; font-size: 14px; border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.bk-scope .nav:disabled { opacity: .35; cursor: default; }
+.bk-scope .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.bk-scope .dow { text-align: center; font-size: 12.5px; color: var(--muted); padding-bottom: 2px; }
+.bk-scope .dow.sun { color: #d14343; }
+.bk-scope .day { position: relative; min-height: 64px; border-radius: 8px; border: 1px solid transparent; background: transparent; font: inherit; color: var(--ink); padding: 6px; display: grid; grid-template-rows: auto 1fr; gap: 4px; text-align: left; }
+.bk-scope .day .d { font-family: var(--font-mono); font-size: 13px; }
+.bk-scope .day .bars { display: grid; gap: 3px; align-content: end; }
+.bk-scope .day .bars i { display: block; height: 7px; border-radius: 3px; background: var(--closed); }
+.bk-scope .day .bars i.open { background: var(--open); }
+.bk-scope .day .bars i.booked { background: var(--booked); }
+.bk-scope .day.pick { cursor: pointer; border-color: var(--line); background: var(--surface); }
+.bk-scope .day.pick:hover { border-color: var(--accent); }
+.bk-scope .day.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.bk-scope .day.off { color: var(--muted); opacity: .55; }
+.bk-scope .day.today .d::after { content: " 오늘"; font-family: var(--font-body); font-size: 10.5px; color: var(--accent); }
+.bk-scope .day:focus-visible, .bk-scope .nav:focus-visible, .bk-scope .slot:focus-visible, .bk-scope button:focus-visible, .bk-scope input:focus-visible, .bk-scope textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.bk-scope .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.bk-scope .legend span { display: inline-flex; align-items: center; gap: 6px; }
+.bk-scope .legend i { display: inline-block; width: 18px; height: 7px; border-radius: 3px; }
+.bk-scope .status { font-size: 14px; color: var(--muted); }
+.bk-scope .status.err { color: #b91c1c; }
+
+/* 선택한 날의 신청 칸 */
+.bk-scope .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 16px; }
+.bk-scope .slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.bk-scope .slot { font: inherit; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); padding: 10px 12px; cursor: pointer; display: grid; gap: 2px; }
+.bk-scope .slot b { font-size: 15px; }
+.bk-scope .slot span { font-size: 13px; color: var(--muted); font-family: var(--font-mono); }
+.bk-scope .slot[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.bk-scope .slot:disabled { cursor: not-allowed; opacity: .5; }
+.bk-scope .slot:disabled span::after { content: " · 마감"; font-family: var(--font-body); }
+.bk-scope form { display: grid; gap: 12px; }
+.bk-scope .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.bk-scope label.f { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+.bk-scope label.f input, .bk-scope label.f textarea { font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; }
+.bk-scope .check { display: flex; gap: 8px; align-items: center; font-size: 14.5px; }
+.bk-scope .est { font-size: 14px; color: var(--muted); }
+.bk-scope .est b { color: var(--ink); font-family: var(--font-mono); }
+.bk-scope .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bk-scope .btn { font: inherit; font-size: 15px; font-weight: 700; border: 0; border-radius: 8px; padding: 10px 18px; background: var(--accent); color: var(--on-accent); cursor: pointer; }
+.bk-scope .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--ink); font-weight: 500; }
+.bk-scope .btn.ghost:hover { background: var(--bg); }
+.bk-scope .small { font-size: 13.5px; color: var(--muted); }
+
+.bk-scope .rules { display: grid; gap: 8px; font-size: 14.5px; color: var(--muted); padding-left: 1.1em; margin: 0; }
+.bk-scope footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+
+@media (max-width: 640px) {
+  .bk-scope .wrap { padding-inline: 16px; gap: 32px; }
+  .bk-scope .cal { padding: 12px; }
+  .bk-scope .grid { gap: 3px; }
+  .bk-scope .day { min-height: 52px; padding: 4px; }
+  .bk-scope .day .d { font-size: 12px; }
+  .bk-scope .day.today .d::after { content: ""; }
+  .bk-scope .day.today { border-color: var(--accent); }
+  .bk-scope .slots, .bk-scope .row2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .bk-scope * { transition: none !important; } }
+
+
+/* ─── 바이온에서 바꾼 것 ──────────────────────────────────────────
+ *
+ * 원본은 신청할 수 있는 칸을 파랗게 칠한다. 원본 일정표는 아직 들어 있는
+ * 예약이 없어 달력이 온통 파랗게 보인다.
+ * 우리는 실제 예약을 들고 있으므로 **비어 있는 것을 기본**으로 두고,
+ * 눈에 띄어야 하는 쪽을 **이미 잡힌 칸**으로 뒤집었다.
+ * 낱말도 "마감" 이 아니라 "예약 완료" 로 쓴다.
+ * ----------------------------------------------------------------- */
+
+/* 색만으로는 무슨 뜻인지 알기 어렵다. 칸마다 "오전 예약 가능" 처럼 낱말을 적는다 */
+.bk-scope .day { min-height: 86px; }
+.bk-scope .day .bars i {
+	display: flex; align-items: center; justify-content: space-between; gap: 3px;
+	height: auto; padding: 2px 5px; border-radius: 4px;
+	font-size: 10px; line-height: 1.4; font-style: normal;
+	background: var(--closed); color: var(--muted);
+	border: 1px solid transparent;
+}
+.bk-scope .day .bars i em { font-style: normal; opacity: .75; }
+.bk-scope .day .bars i b { font-weight: 500; white-space: nowrap; }
+
+/* 빈 칸은 칠하지 않는다. 눈에 띌 것은 이미 잡힌 칸이다 */
+.bk-scope .day .bars i.open { background: transparent; border-color: var(--line); color: var(--ink); }
+.bk-scope .day .bars i.booked { background: var(--booked); color: #fff; border-color: var(--booked); }
+.bk-scope .day.pick:hover .bars i.open { border-color: var(--accent); }
+.bk-scope .day.sel .bars i.open { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+.bk-scope .legend i.ico-open { background: transparent; border: 1px solid var(--line); }
+
+@media (max-width: 760px) {
+	.bk-scope .day { min-height: 78px; }
+	.bk-scope .day .bars i { padding: 2px 3px; font-size: 9px; }
+	.bk-scope .day .bars i em { display: none; }
+}
+
+/* 원본의 ' · 마감' 을 쓰지 않는다 */
+.bk-scope .slot:disabled span::after { content: " · 예약 완료"; font-family: var(--font-body); }
+
+
+/* ─── 바이온에서 더한 것 ──────────────────────────────────────────
+ * 원본에 없는 것들이다. 5단계 신청서(보고서 §4), 유형 고르기,
+ * 희망 날짜 목록, 확인 화면, 예상 금액 표.
+ * ----------------------------------------------------------------- */
+
+/* 예약정보·일정 → 신청자 정보·확인, 두 쪽으로 나뉘어 있다 */
+.bk-scope .flow {
+	display: grid; gap: 12px; padding: 20px;
+	background: var(--surface); border: 1px solid var(--line); border-radius: 5px;
+}
+.bk-scope .bk-page { display: grid; gap: 14px; }
+.bk-scope .bk-page[hidden] { display: none; }
+.bk-scope .bk-cols { display: grid; gap: 16px; }
+.bk-scope .bk-nav { display: flex; gap: 8px; align-items: center; }
+.bk-scope .bk-nav .right { margin-left: auto; display: flex; gap: 8px; }
+
+@media (min-width: 1100px) {
+	.bk-scope .wrap.wide { max-width: 1320px; }
+	.bk-scope .bk-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+	.bk-scope .bk-cols .calc { grid-template-columns: minmax(0, 1fr); padding: 18px; }
+	.bk-scope .bk-cols .row2 { grid-template-columns: minmax(0, 1fr); }
+
+	/* 칸이 좁아 달력을 작은 판으로 쓴다 */
+	.bk-scope .bk-cols .cal { padding: 12px; gap: 10px; }
+	.bk-scope .bk-cols .grid { gap: 4px; }
+	.bk-scope .bk-cols .day { min-height: 60px; padding: 4px; gap: 3px; }
+	.bk-scope .bk-cols .day .d { font-size: 12px; }
+	.bk-scope .bk-cols .day.today .d::after { content: ""; }
+	.bk-scope .bk-cols .day .bars { gap: 2px; }
+	.bk-scope .bk-cols .day .bars i { padding: 1px 3px; font-size: 9px; }
+	.bk-scope .bk-cols .legend { font-size: 12px; gap: 4px 12px; }
+	.bk-scope .bk-cols .status { font-size: 13px; }
+}
+
+/* 칸 한 장 */
+.bk-scope .step { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.bk-scope .step-head {
+	display: flex; align-items: center; gap: 10px;
+	margin: 0; padding: 13px 16px;
+	font-size: 15px; font-weight: 700;
+	background: var(--accent); color: var(--on-accent);
+}
+.bk-scope .step-body { display: grid; gap: 20px; padding: 20px 18px; }
+.bk-scope .bk-group { display: grid; gap: 10px; }
+.bk-scope .bk-sub { font-size: 13px; font-weight: 700; color: var(--muted); }
+
+/* 단계 안의 작은 칸 */
+.bk-scope .subpanel {
+	background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+	padding: 14px 16px; display: grid; gap: 12px;
+}
+.bk-scope .subpanel h3 { font-size: 16px; margin: 0; }
+
+@media (max-width: 560px) {
+	.bk-scope .flow { padding: 12px; }
+	.bk-scope .step-body { padding: 16px 14px; }
+}
+
+/* 측정 방법 고르기 */
+.bk-scope .types { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+.bk-scope .type { position: relative; }
+.bk-scope .type input { position: absolute; opacity: 0; width: 0; height: 0; }
+.bk-scope .types .box {
+	display: block; width: 100%; height: 100%; padding: 12px 10px; cursor: pointer; text-align: center;
+	border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+	font: inherit; font-size: 14px; font-weight: 500; color: var(--muted); word-break: keep-all;
+}
+.bk-scope .type input:checked + .box,
+.bk-scope .types .box[aria-pressed="true"] {
+	border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent);
+	color: var(--ink); font-weight: 700;
+}
+.bk-scope .type input:focus-visible + .box { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* 확인 화면 */
+.bk-scope .review { display: grid; grid-template-columns: 148px 1fr; font-size: 14px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.bk-scope .review dt { padding: 9px 12px; background: var(--bg); color: var(--muted); border-top: 1px solid var(--line); }
+.bk-scope .review dd { padding: 9px 12px; margin: 0; color: var(--ink); border-top: 1px solid var(--line); }
+.bk-scope .review > dt:first-of-type, .bk-scope .review > dd:first-of-type { border-top: 0; }
+
+/* 예상 금액 */
+.bk-scope .price { display: grid; gap: 10px; }
+.bk-scope .price table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.bk-scope .price td { padding: 4px 0; color: var(--muted); }
+.bk-scope .price td.amt { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+.bk-scope .price tr.sum td { border-top: 1px solid var(--line); padding-top: 9px; font-weight: 700; color: var(--ink); font-size: 16px; }
+.bk-scope .price tr.sub td { font-size: 13px; }
+
+/* 안내 문구 묶음 */
+.bk-scope .guides { display: grid; gap: 7px; margin: 0; padding-left: 1.1em; font-size: 13.5px; color: var(--muted); }
+
+/* 동의 */
+.bk-scope .agree { display: flex; gap: 9px; align-items: flex-start; font-size: 14.5px; color: var(--ink); }
+.bk-scope .agree input { margin-top: 5px; }
+.bk-scope .agree-body { flex: 1; min-width: 0; }
+.bk-scope .agree-line { display: flex; align-items: baseline; gap: 10px; }
+.bk-scope .agree .why { display: block; font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+/* 평소엔 옅은 회색, 누를 때만 강조색. 금액처럼 줄 오른쪽 끝에 붙인다 */
+/* style.css 가 a 에 text-decoration:none !important 를 걸어 둬서 밑줄은 !important 로만 이긴다 */
+.bk-scope a.more { color: var(--muted); text-decoration: underline !important; text-underline-offset: 3px; white-space: nowrap; }
+.bk-scope a.more:hover, .bk-scope a.more:focus-visible, .bk-scope a.more:active { color: var(--accent); }
+.bk-scope .agree-line a.more { margin-left: auto; }
+
+/* 단계 이동 */
+.bk-scope .navline { display: flex; gap: 8px; align-items: center; }
+.bk-scope .navline .right { margin-left: auto; display: flex; gap: 8px; }
+
+/* 알림 줄 */
+.bk-scope .note { font-size: 13.5px; }
+.bk-scope .note.ok { color: #0f7a3d; }
+.bk-scope .note.no { color: #b91c1c; }
+.bk-scope .alert { padding: 12px 14px; border-radius: 8px; font-size: 14px; line-height: 1.6; }
+.bk-scope .alert.err { background: #fdecec; border: 1px solid #f3c7c7; color: #b91c1c; }
+.bk-scope .alert.info { background: var(--accent-soft); border: 1px solid var(--line); color: var(--accent); }
+
+/* 인증 줄 */
+.bk-scope .verify { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.bk-scope .verify label.f { flex: 1 1 220px; }
+.bk-scope .verify .btn { white-space: nowrap; }
+
+/* 접수 완료 */
+.bk-scope .done { display: grid; gap: 18px; justify-items: center; text-align: center; padding: 40px 0 10px; }
+.bk-scope .done .mark {
+	width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: var(--on-accent);
+	font-size: 26px; line-height: 52px;
+}
+.bk-scope .done .no {
+	display: grid; gap: 3px; padding: 14px 26px; border: 1px solid var(--line);
+	border-radius: 10px; background: var(--surface);
+}
+.bk-scope .done .no span { font-size: 12.5px; color: var(--muted); }
+.bk-scope .done .no strong { font-family: var(--font-mono); font-size: 20px; letter-spacing: 1px; }
+
+@media (max-width: 640px) {
+	.bk-scope .review { grid-template-columns: minmax(0, 1fr); }
+	.bk-scope .review dd { padding-top: 0; border-top: 0; }
+	.bk-scope .steps li { min-width: 72px; font-size: 11.5px; }
+}
+
+
+/* ─── 견적 계산기 · 요금 안내 (원본: /pa-micro-N/pricing/) ────────
+ *
+ * 요금 페이지의 계산기 CSS 를 그대로 가져왔다. 한 가지만 바꿨다 —
+ * 원본의 `.legend` 는 계산기 내역 목록인데, 일정표의 `.legend`(달력 범례)와
+ * 이름이 겹친다. 두 CSS 를 한 파일에 합쳤으므로 계산기 쪽을 `.qlegend` 로 바꿨다.
+ * ----------------------------------------------------------------- */
+
+.bk-scope {
+  --spectrum: linear-gradient(90deg, #00007f, #0000ff 12%, #00b4ff 34%, #7fff7f 50%, #ffd500 66%, #ff3a00 86%, #7f0000);
+  --q1: #0b4fd6; --q2: #00b4ff; --q3: #6fcf5f; --q4: #ffb020;
+}
+
+.bk-scope .calc { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+.bk-scope .controls { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.bk-scope .field { display: grid; gap: 6px; }
+.bk-scope .bk-field-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bk-scope .field label { font-size: 14px; color: var(--muted); }
+.bk-scope .bk-stepper {
+	display: inline-flex; align-items: center; flex: none;
+	border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+}
+.bk-scope .bk-stepper b {
+	min-width: 36px; text-align: center; color: var(--ink);
+	font-family: var(--font-mono); font-size: 15px; font-variant-numeric: tabular-nums;
+}
+.bk-scope .bk-step-btn {
+	width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px;
+	background: transparent; color: var(--accent);
+	font: inherit; font-size: 17px; line-height: 1; cursor: pointer;
+}
+.bk-scope .bk-step-btn:hover:not(:disabled) { background: var(--accent-soft); }
+.bk-scope .bk-step-btn:disabled { color: var(--line); cursor: default; }
+.bk-scope input[type="range"] { width: 100%; accent-color: var(--accent); }
+.bk-scope .result { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.bk-scope .total { font-size: 34px; font-weight: 700; letter-spacing: -0.01em; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.bk-scope .total small { font-size: 14px; color: var(--muted); font-weight: 500; font-family: var(--font-body); }
+.bk-scope .stack { display: flex; height: 16px; border-radius: 8px; overflow: hidden; background: var(--bg); }
+.bk-scope .stack span { display: block; height: 100%; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.bk-scope .qlegend { display: grid; gap: 6px; font-size: 14px; }
+.bk-scope .qlegend div { display: flex; justify-content: space-between; gap: 8px; }
+.bk-scope .qlegend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+.bk-scope .qlegend .num { color: var(--muted); }
+.bk-scope .example { font-size: 13px; color: var(--muted); }
+
+@media (max-width: 760px) {
+	.bk-scope .calc { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 요금표 */
+.bk-scope .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.bk-scope .table-wrap table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 520px; }
+.bk-scope .table-wrap th, .bk-scope .table-wrap td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.bk-scope .table-wrap th { font-size: 13px; color: var(--muted); font-weight: 500; background: var(--bg); }
+.bk-scope .table-wrap tr:last-child td { border-bottom: 0; }
+.bk-scope .table-wrap td.amt { text-align: right; white-space: nowrap; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 500; }
+.bk-scope .table-wrap td .sub { display: block; color: var(--muted); font-size: 13.5px; }
+.bk-scope .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); margin-right: 6px; vertical-align: 1px; }
+.bk-scope .table-wrap td .tag { display: block; width: fit-content; margin: 0 0 4px; }
+
+
+/* ─── 요금 안내 모달 (바이온에서 더한 것) ──────────────────────────
+ * 우리 쪽 주소(/analysis-service/booking/pricing?embed=1)의 **조각만** 받아 넣는다.
+ * iframe 을 쓰지 않는 이유는 시큐리티가 X-Frame-Options 를 DENY 로 보내기 때문이다.
+ * 그 헤더는 클릭재킹을 막는 것이라 모달 하나 때문에 풀지 않는다.
+ * ----------------------------------------------------------------- */
+
+.bk-scope .modal { position: fixed; inset: 0; z-index: 900; background: rgba(10, 16, 32, .55); display: grid; place-items: center; padding: 24px; }
+.bk-scope .modal-box {
+	background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+	width: min(960px, 100%); height: min(86vh, 900px); display: grid; grid-template-rows: auto 1fr;
+	overflow: hidden; box-shadow: 0 20px 60px rgba(10, 16, 32, .3);
+}
+.bk-scope .modal-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.bk-scope .modal-head h2 { font-size: 16px; }
+.bk-scope .modal-head .x { margin-left: auto; }
+.bk-scope .modal-body { overflow-y: auto; padding: 20px; background: var(--bg); }
+.bk-scope .modal-body .intro h1 { font-size: clamp(22px, 4vw, 28px); }
+
+@media (max-width: 640px) {
+	.bk-scope .modal { padding: 0; }
+	.bk-scope .modal-box { height: 100vh; border-radius: 0; border: 0; }
+}
+
+.bk-scope .modal { grid-template-columns: minmax(0, 1fr); z-index: 2000; }
+.bk-scope .modal-frame { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }

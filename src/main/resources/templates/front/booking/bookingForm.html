@@ -1,0 +1,390 @@
+<!doctype html>
+<!--/*
+  장비측정 방문·발송 예약 신청.
+
+  화면 구조와 CSS 는 optomation.dev/pa-micro-N/schedule/ (광학솔루션사업부
+  장동훈 부장) 를 그대로 옮긴 것이다.
+  사이트 공통 머리말·꼬리말을 함께 쓰되, 가져온 CSS 가 사이트 CSS 와 섞이지 않게
+  본문을 .bk-scope 로 감싼다. booking.css 의 모든 규칙이 그 안으로 한정되어 있다.
+
+  판정·금액·기간 같은 규칙은 우리 서버 것을 쓴다.
+*/-->
+<html dir="ltr" lang="ko" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{/fragments/front/common :: headSrc(#{booking.meta.title})}">
+</head>
+
+<link rel="stylesheet" th:href="@{/front/css/booking.css}">
+
+<body class="stretched">
+<div id="wrapper" class="clearfix">
+
+	<th:block th:replace="~{/fragments/front/common :: headerSrc(false, ${menuList})}"></th:block>
+
+	<section id="snb" class="clearfix p-lg-4">
+		<ol class="breadcrumb mb-0">
+			<li class="breadcrumb-item"><a href="/index" th:text="#{booking.breadcrumb.home}">메인</a></li>
+			<li class="breadcrumb-item active" th:text="#{booking.breadcrumb.current}">장비측정 예약</li>
+		</ol>
+	</section>
+
+	<div class="bk-scope">
+	<div class="wrap wide">
+
+
+	<section class="intro">
+		<span class="eyebrow">PA-MICRO</span>
+		<h1 th:text="#{booking.title}">장비측정 방문·발송 예약 신청</h1>
+		<p class="lead" th:text="#{booking.subtitle}">측정 조건과 희망 일정을 남겨 주시면 담당자가 가능한 일정과 금액을 안내드립니다.</p>
+		<ul class="facts">
+			<li th:text="|#{booking.slot.morning} ${setting.morningStart}–${setting.morningEnd}|">오전 09:00–13:00</li>
+			<li th:text="|#{booking.slot.afternoon} ${setting.afternoonStart}–${setting.afternoonEnd}|">오후 14:00–18:00</li>
+			<li th:text="|이용일 ${setting.leadBusinessDays}영업일 전까지 신청|">이용일 3영업일 전까지 신청</li>
+			<li th:text="|${setting.maxAheadDays}일 앞까지|">60일 앞까지</li>
+		</ul>
+		<div class="actions">
+			<a class="btn ghost" href="/analysis-service/booking/schedule"
+			   th:text="#{booking.nav.schedule}">일정표 보기</a>
+			<button type="button" class="btn ghost" data-open-pricing
+					th:text="#{booking.nav.pricing.open}">요금 안내 보기</button>
+		</div>
+	</section>
+
+	<div class="alert err" th:if="${bookingError}" th:text="${bookingError}"></div>
+	<div class="alert info" th:unless="${setting.bookingEnabled}" th:text="#{booking.closed}"></div>
+
+	<th:block th:if="${setting.bookingEnabled}">
+
+	<form id="bookingForm" method="post" th:action="@{/analysis-service/booking}" novalidate>
+		<input type="hidden" id="idempotencyKey" name="idempotencyKey" value="">
+		<input type="hidden" id="verifyToken" name="verifyToken" value="">
+		<div id="wishHolder"></div>
+
+		<div class="flow">
+
+		<!-- 1쪽 -->
+		<div class="bk-page" data-page="1">
+			<div class="bk-cols">
+
+				<section class="step">
+					<h2 class="step-head" th:text="#{booking.section.info}">예약정보</h2>
+					<div class="step-body">
+
+						<div class="bk-group">
+							<span class="bk-sub" th:text="#{booking.sub.method}">측정 방법</span>
+							<div class="types" role="radiogroup" th:aria-label="#{booking.sub.method}">
+								<label class="type">
+									<input type="radio" name="bookingType" value="SHIP" id="typeShip">
+									<span class="box" th:text="#{booking.type.ship}">발송 측정</span>
+								</label>
+								<label class="type">
+									<input type="radio" name="bookingType" value="VISIT" id="typeVisit">
+									<span class="box" th:text="#{booking.type.visit}">방문 측정</span>
+								</label>
+								<label class="type">
+									<input type="radio" name="bookingType" value="VISIT_SELF" id="typeVisitSelf">
+									<span class="box" th:text="#{booking.type.visitSelf}">방문 직접 촬영</span>
+								</label>
+							</div>
+							<p class="small" id="typeDesc" role="status"></p>
+						</div>
+
+						<div class="bk-group">
+							<span class="bk-sub" th:text="#{booking.step2}">측정 조건</span>
+							<div id="quoteCalc"></div>
+							<label class="f">
+								<span th:text="#{booking.cond.note}">시료·측정 조건 메모</span>
+								<textarea id="sampleNote" name="sampleNote" rows="3" maxlength="2000"
+										  th:placeholder="#{booking.cond.note.hint}"></textarea>
+							</label>
+						</div>
+
+					</div>
+				</section>
+
+				<section class="step">
+					<h2 class="step-head" th:text="#{booking.step3}">일정</h2>
+					<div class="step-body">
+
+						<p class="small" id="needType" th:text="#{booking.schedule.needType}">측정 방법을 먼저 골라 주세요.</p>
+
+						<div data-when="SHIP" class="bk-group">
+							<span class="bk-sub" th:text="#{booking.schedule.shipDate}">발송 예정일</span>
+							<p class="small" th:text="#{booking.schedule.ship.hint}">시료를 보내실 날짜를 알려 주세요. 도착 후 5–7영업일 안에 결과를 회신합니다.</p>
+							<section class="cal" aria-labelledby="sMonth">
+								<div class="cal-head">
+									<button type="button" class="nav" id="sPrev" aria-label="이전 달">←</button>
+									<h3 id="sMonth" aria-live="polite">&nbsp;</h3>
+									<button type="button" class="nav" id="sNext" aria-label="다음 달">→</button>
+								</div>
+								<div class="grid" id="sGrid" role="grid"></div>
+								<p class="status" id="sStatus" role="status" th:text="#{booking.schedule.shipEmpty}">보내실 날짜를 골라 주세요.</p>
+							</section>
+							<input type="hidden" id="shipDate" name="shipDate" value="">
+						</div>
+
+						<div data-when="VISIT VISIT_SELF" data-idle style="display:grid;gap:14px">
+							<section class="cal" id="visitCal" aria-labelledby="month">
+								<div class="cal-head">
+									<button type="button" class="nav" id="prev" aria-label="이전 달">←</button>
+									<h3 id="month" aria-live="polite">&nbsp;</h3>
+									<button type="button" class="nav" id="next" aria-label="다음 달">→</button>
+								</div>
+								<div class="grid" id="grid" role="grid"></div>
+								<div class="legend">
+									<span><i class="ico-open"></i><span th:text="#{booking.state.open}">신청 가능</span></span>
+									<span><i style="background:var(--booked)"></i><span th:text="#{booking.state.full}">예약 완료</span></span>
+									<span><i style="background:var(--closed)"></i><span th:text="#{booking.state.closed}">휴무·신청 기간 밖</span></span>
+									<span th:text="#{booking.legend.bars}">막대 위는 오전, 아래는 오후</span>
+								</div>
+								<p class="status" id="status" th:text="#{booking.status.loading}">일정을 불러오는 중입니다…</p>
+							</section>
+
+						</div>
+
+						<div data-when="VISIT VISIT_SELF" style="display:grid;gap:14px">
+							<section class="subpanel" id="pickPanel" aria-live="polite">
+								<span class="bk-sub" th:text="#{booking.schedule.wish}">희망 날짜</span>
+								<h3 id="p-date" th:text="#{booking.schedule.empty}">달력에서 날짜를 골라 주세요</h3>
+								<div class="slots" id="slots" role="group" th:aria-label="#{booking.schedule.pick}"></div>
+								<p class="small" id="wishNote" role="status"></p>
+							</section>
+						</div>
+
+					</div>
+				</section>
+
+			</div>
+
+			<div class="bk-nav">
+				<span class="right"><button type="button" class="btn" data-go="2" th:text="#{booking.next}">다음</button></span>
+			</div>
+		</div>
+
+		<!-- 2쪽 -->
+		<div class="bk-page" data-page="2" hidden>
+			<div class="bk-cols">
+
+				<section class="step">
+					<h2 class="step-head" th:text="#{booking.step4}">신청자 정보</h2>
+					<div class="step-body">
+
+						<div class="row2">
+							<label class="f">
+								<span th:text="#{booking.applicant.company}">회사명</span>
+								<input type="text" id="companyName" name="companyName" maxlength="200" autocomplete="organization" required>
+							</label>
+							<label class="f">
+								<span th:text="#{booking.applicant.name}">이름</span>
+								<input type="text" id="applicantName" name="applicantName" maxlength="100" autocomplete="name" required>
+							</label>
+						</div>
+
+						<label class="f" style="max-width:320px">
+							<span th:text="#{booking.applicant.phone}">연락처</span>
+							<input type="tel" id="phone" name="phone" maxlength="40" autocomplete="tel" required>
+						</label>
+
+						<div class="verify">
+							<label class="f">
+								<span th:text="#{booking.applicant.email}">이메일</span>
+								<input type="email" id="email" name="email" maxlength="255" autocomplete="email" required>
+							</label>
+							<button type="button" class="btn ghost" id="sendCode" th:text="#{booking.verify.send}">인증번호 받기</button>
+						</div>
+						<p class="note" id="sendNote" role="status"></p>
+
+						<div class="verify" id="codeRow" hidden>
+							<label class="f" style="max-width:220px">
+								<span th:text="#{booking.verify.code}">인증번호 6자리</span>
+								<input type="text" id="verifyCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+							</label>
+							<button type="button" class="btn ghost" id="checkCode" th:text="#{booking.verify.check}">확인</button>
+						</div>
+						<p class="note" id="checkNote" role="status"></p>
+
+					</div>
+				</section>
+
+				<section class="step">
+					<h2 class="step-head" th:text="#{booking.step5}">확인·제출</h2>
+					<div class="step-body">
+
+						<dl class="review" id="review"></dl>
+
+						<div class="price">
+							<h3 style="font-size:15px" th:text="#{booking.price.title}">예상 금액</h3>
+							<table id="priceTable"><tbody></tbody></table>
+							<p class="small" id="priceEmpty" th:text="#{booking.price.empty}">측정 조건을 입력하면 예상 금액이 나옵니다.</p>
+							<ul class="guides">
+								<li th:if="${@bookingSetting.vatGuide()}" th:text="${@bookingSetting.vatGuide()}"></li>
+								<li th:if="${@bookingSetting.urgentGuide()}" th:text="${@bookingSetting.urgentGuide()}"></li>
+								<li th:if="${@bookingSetting.jigGuide()}" th:text="${@bookingSetting.jigGuide()}"></li>
+								<li th:if="${@bookingSetting.freeFirstGuide()}" th:text="${@bookingSetting.freeFirstGuide()}"></li>
+								<li th:if="${@bookingSetting.deductGuide()}" th:text="${@bookingSetting.deductGuide()}"></li>
+							</ul>
+						</div>
+
+						<label class="agree">
+							<input type="checkbox" id="privacyAgree" name="privacyAgree" value="true" required>
+							<span class="agree-body">
+								<span class="agree-line">
+									<span th:text="#{booking.privacy.agree}">개인정보 수집·이용에 동의합니다. (필수)</span>
+									<a href="#" class="more" data-open-privacy th:text="#{booking.privacy.view}">자세히보기 &gt;</a>
+								</span>
+								<span class="why" th:text="#{booking.privacy.summary}"></span>
+							</span>
+						</label>
+
+						<p class="note no" id="submitNote" role="status"></p>
+
+					</div>
+				</section>
+
+			</div>
+
+			<div class="bk-nav">
+				<button type="button" class="btn ghost" data-go="1" th:text="#{booking.prev}">이전</button>
+				<span class="right"><button type="submit" class="btn" id="submitBtn" th:text="#{booking.submit}">신청하기</button></span>
+			</div>
+		</div>
+
+		</div>
+	</form>
+
+	</th:block>
+
+	<section style="display:grid;gap:12px">
+		<h2 th:text="#{booking.rules.title}">알아 두실 점</h2>
+		<ul class="rules">
+			<li th:text="#{booking.rules.1}">신청은 접수일 뿐이고, 담당자가 확인해 일정을 안내한 뒤 확정됩니다.</li>
+			<li th:text="#{booking.rules.2}">장비가 한 대라 발송 측정 작업도 같은 일정표를 씁니다. 비어 보이던 칸이 확인 과정에서 바뀔 수 있습니다.</li>
+			<li th:text="#{booking.rules.3}">발송 측정은 날짜를 고르지 않습니다. 발송 예정일만 알려 주시면 결과 회신 예정일을 안내해 드립니다.</li>
+			<li th:text="#{booking.rules.4}">일정 변경과 취소 기준은 예약을 확정할 때 안내해 드립니다.</li>
+		</ul>
+	</section>
+
+	<div class="modal" id="privacyModal" hidden role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+		<div class="modal-box">
+			<div class="modal-head">
+				<h2 id="privacyModalTitle" th:text="#{modal.privacy.title}">개인정보 처리방침</h2>
+				<button type="button" class="btn ghost x" id="privacyClose" th:text="#{booking.close}">닫기</button>
+			</div>
+			<iframe class="modal-frame" id="privacyFrame"
+					th:data-src="@{/front/company/privacy-policy/iframe}"
+					th:title="#{modal.privacy.title}" loading="lazy"></iframe>
+		</div>
+	</div>
+
+	<div class="modal" id="priceModal" hidden role="dialog" aria-modal="true" aria-labelledby="priceModalTitle">
+		<div class="modal-box">
+			<div class="modal-head">
+				<h2 id="priceModalTitle" th:text="#{booking.pricing.title}">요금 안내</h2>
+				<button type="button" class="btn ghost x" id="priceClose" th:text="#{booking.close}">닫기</button>
+			</div>
+			<div class="modal-body" id="priceBody"
+				 th:data-src="@{/analysis-service/booking/pricing(embed=1)}"
+				 th:data-loading="#{booking.status.loading}"></div>
+		</div>
+	</div>
+
+	</div>
+	</div>
+
+	<th:block th:replace="~{/fragments/front/common :: quickSrc}"></th:block>
+	<th:block th:replace="~{/fragments/front/common :: footerSrc}"></th:block>
+</div>
+<th:block th:replace="~{/fragments/front/common :: scriptSrc}"></th:block>
+
+<th:block th:replace="~{/fragments/front/bookingPrices :: prices}"></th:block>
+
+<script th:inline="javascript">
+	window.BION_BOOKING = {
+		urls: {
+			calendar: /*[[@{/analysis-service/booking/calendar}]]*/ '',
+			quote:    /*[[@{/analysis-service/booking/quote}]]*/ '',
+			send:     /*[[@{/analysis-service/booking/verify/send}]]*/ '',
+			check:    /*[[@{/analysis-service/booking/verify/check}]]*/ ''
+		},
+		maxWishes: 3,
+		today:    /*[[${today}]]*/ '',
+		earliest: /*[[${earliest}]]*/ '',
+		latest:   /*[[${latest}]]*/ '',
+		slotLabels: {
+			MORNING:   /*[[#{booking.slot.morning}]]*/ '',
+			AFTERNOON: /*[[#{booking.slot.afternoon}]]*/ '',
+			FULL_DAY:  /*[[#{booking.slot.fullday}]]*/ ''
+		},
+		slotTimes: {
+			MORNING:   /*[[${setting.morningStart} + '–' + ${setting.morningEnd}]]*/ '',
+			AFTERNOON: /*[[${setting.afternoonStart} + '–' + ${setting.afternoonEnd}]]*/ '',
+			FULL_DAY:  /*[[${setting.morningStart} + '–' + ${setting.afternoonEnd}]]*/ ''
+		},
+		typeLabels: {
+			SHIP:       /*[[#{booking.type.ship}]]*/ '',
+			VISIT:      /*[[#{booking.type.visit}]]*/ '',
+			VISIT_SELF: /*[[#{booking.type.visitSelf}]]*/ ''
+		},
+		typeDesc: {
+			SHIP:       /*[[#{booking.type.ship.desc}]]*/ '',
+			VISIT:      /*[[#{booking.type.visit.desc}]]*/ '',
+			VISIT_SELF: /*[[#{booking.type.visitSelf.desc}]]*/ ''
+		},
+		dow: [
+			/*[[#{booking.dow.sun}]]*/ '', /*[[#{booking.dow.mon}]]*/ '', /*[[#{booking.dow.tue}]]*/ '',
+			/*[[#{booking.dow.wed}]]*/ '', /*[[#{booking.dow.thu}]]*/ '', /*[[#{booking.dow.fri}]]*/ '',
+			/*[[#{booking.dow.sat}]]*/ ''
+		],
+		words: {
+			open:   /*[[#{booking.state.open}]]*/ '',
+			booked: /*[[#{booking.state.full}]]*/ '',
+			closed:      /*[[#{booking.state.closed}]]*/ '',
+			closedShort: /*[[#{booking.state.closed.short}]]*/ '',
+			today:  /*[[#{booking.state.today}]]*/ ''
+		},
+		labels: {
+			type:       /*[[#{booking.step1}]]*/ '',
+			condition:  /*[[#{booking.step2}]]*/ '',
+			schedule:   /*[[#{booking.step3}]]*/ '',
+			company:    /*[[#{booking.applicant.company}]]*/ '',
+			name:       /*[[#{booking.applicant.name}]]*/ '',
+			phone:      /*[[#{booking.applicant.phone}]]*/ '',
+			email:      /*[[#{booking.applicant.email}]]*/ '',
+			note:       /*[[#{booking.cond.note}]]*/ '',
+			sample:     /*[[#{booking.cond.sample}]]*/ '',
+			extraPoint: /*[[#{booking.cond.extraPoint}]]*/ '',
+			visit4h:    /*[[#{booking.cond.visit4h}]]*/ '',
+			visit8h:    /*[[#{booking.cond.visit8h}]]*/ '',
+			report:     /*[[#{booking.cond.report}]]*/ '',
+			urgent:     /*[[#{booking.cond.urgent}]]*/ '',
+			shipDate:   /*[[#{booking.schedule.shipDate}]]*/ '',
+			subtotal:   /*[[#{booking.price.subtotal}]]*/ '',
+			vat:        /*[[#{booking.price.vat}]]*/ '',
+			total:      /*[[#{booking.price.total}]]*/ '',
+			resend:     /*[[#{booking.verify.resend}]]*/ '',
+			verifyDone: /*[[#{booking.verify.done}]]*/ '',
+			verifyNeed: /*[[#{booking.verify.need}]]*/ '',
+			earliest:   /*[[#{booking.status.earliest}]]*/ '',
+			loadFail:   /*[[#{booking.status.fail}]]*/ '',
+			calcExample: /*[[#{booking.calc.example}]]*/ '',
+			picked:      /*[[#{booking.schedule.picked}]]*/ '',
+			pickEmpty:   /*[[#{booking.schedule.empty}]]*/ '',
+			shipEmpty:   /*[[#{booking.schedule.shipEmpty}]]*/ '',
+			shipPicked:  /*[[#{booking.schedule.shipPicked}]]*/ ''
+		},
+		alerts: {
+			type:      /*[[#{booking.alert.type}]]*/ '',
+			ship:      /*[[#{booking.alert.ship}]]*/ '',
+			visit:     /*[[#{booking.alert.visit}]]*/ '',
+			shipDate:  /*[[#{booking.alert.shipDate}]]*/ '',
+			wish:      /*[[#{booking.alert.wish}]]*/ '',
+			applicant: /*[[#{booking.alert.applicant}]]*/ '',
+			agree:     /*[[#{booking.alert.agree}]]*/ '',
+			network:   /*[[#{booking.alert.network}]]*/ '',
+			wishDropped: /*[[#{booking.alert.wishDropped}]]*/ ''
+		}
+	};
+</script>
+<script th:src="@{/front/js/quote.js}" defer></script>
+<script th:src="@{/front/js/booking.js}" defer></script>
+</body>
+</html>

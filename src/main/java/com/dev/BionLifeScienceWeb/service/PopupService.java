@@ -1,5 +1,7 @@
 package com.dev.BionLifeScienceWeb.service;
 
+import com.dev.BionLifeScienceWeb.util.FileNames;
+
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
@@ -190,7 +192,7 @@ public class PopupService {
 			image.setSortIndex(nextIndex++);
 
 			if (!isEmpty(ko)) {
-				String saved = randomPrefix() + "_ko_" + ko.getOriginalFilename();
+				String saved = randomPrefix() + "_ko" + FileNames.ext(ko.getOriginalFilename());
 				String savePath = dir + "/" + saved;
 				ko.transferTo(new File(savePath));
 				image.setName(ko.getOriginalFilename());
@@ -199,7 +201,7 @@ public class PopupService {
 			}
 
 			if (!isEmpty(en)) {
-				String saved = randomPrefix() + "_en_" + en.getOriginalFilename();
+				String saved = randomPrefix() + "_en" + FileNames.ext(en.getOriginalFilename());
 				String savePath = dir + "/" + saved;
 				en.transferTo(new File(savePath));
 				image.setNameEn(en.getOriginalFilename());

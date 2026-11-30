@@ -1,5 +1,7 @@
 package com.dev.BionLifeScienceWeb.service.brand;
 
+import com.dev.BionLifeScienceWeb.util.FileNames;
+
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
@@ -46,7 +48,7 @@ public class BrandService {
 	    File dir = new File(dirPath);
 	    if (!dir.exists()) dir.mkdirs();
 
-	    String fileName = UUID.randomUUID() + "_" + file.getOriginalFilename();
+	    String fileName = UUID.randomUUID() + FileNames.ext(file.getOriginalFilename());
 	    File dest = new File(dir, fileName);
 	    file.transferTo(dest);
 
@@ -90,7 +92,7 @@ public class BrandService {
         String dirPath = commonPath + "/" + subdir + "/" + today;       // 물리
         String webRoad = "/upload/" + subdir + "/" + today;     // 웹
 
-        String fileName = randomKey(10) + file.getOriginalFilename();
+        String fileName = randomKey(10) + FileNames.ext(file.getOriginalFilename());
 
         java.io.File dir = env.equals("local")
                 ? new java.io.File(new java.io.File("").getAbsolutePath() + java.io.File.separator + dirPath)
@@ -109,7 +111,7 @@ public class BrandService {
         String dirPath = commonPath + "/brand/" + today + "/visual";   // 물리
         String webRoad = "/upload/brand/" + today + "/visual"; // 웹
 
-        String fileName = randomKey(10) + file.getOriginalFilename();
+        String fileName = randomKey(10) + FileNames.ext(file.getOriginalFilename());
 
         java.io.File dir = env.equals("local")
                 ? new java.io.File(new java.io.File("").getAbsolutePath() + java.io.File.separator + dirPath)
@@ -234,7 +236,7 @@ public class BrandService {
 	    String dirPath = commonPath + "/brand/footer/" + today;
 	    String webRoad = "/administration/brand/footer/" + today;
 
-	    String fileName = brandFooterImage.getOriginalFilename();
+	    String fileName = randomKey(10) + FileNames.ext(brandFooterImage.getOriginalFilename());
 	    
 	    File dir;
 	    if ("local".equalsIgnoreCase(env)) {

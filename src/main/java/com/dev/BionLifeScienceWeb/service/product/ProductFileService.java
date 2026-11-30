@@ -1,5 +1,7 @@
 package com.dev.BionLifeScienceWeb.service.product;
 
+import com.dev.BionLifeScienceWeb.util.FileNames;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.Date;
@@ -81,7 +83,7 @@ public class ProductFileService {
         		if (ObjectUtils.isEmpty(contentType)) {
         			return "NONE";
         		} 
-                String new_file_name = generatedString +  "_" + file.getOriginalFilename();
+                String new_file_name = generatedString + FileNames.ext(file.getOriginalFilename());
                 if(env.equals("local")) {
                 	fileFolder = new File(absolutePath + path + "/" + new_file_name);
                 	f.setProductFilePath(absolutePath + path + "/" + new_file_name);

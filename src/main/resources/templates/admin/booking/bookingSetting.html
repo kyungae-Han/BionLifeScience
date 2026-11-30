@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin/common :: headMenu}">
+</head>
+
+<style>
+/* 예약 설정. 단가·시각·기간·문구·휴무일·구독 주소를 한 화면에서 고친다. */
+
+.bks-group { padding: 14px; border-top: 1px solid var(--bn-line-3); }
+.bks-group:first-child { border-top: 0; }
+.bks-group h5 { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--bn-ink); }
+.bks-group .lead { font-size: 11.5px; color: var(--bn-ink-3); margin: 0 0 12px; line-height: 1.6; }
+
+.bks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 14px; }
+.bks-grid .f label { display: block; font-size: 11.5px; color: var(--bn-ink-3); font-weight: 500; margin-bottom: 3px; }
+.bks-grid .f input, .bks-grid .f select { width: 100%; height: 32px; font-size: 12.5px; }
+.bks-grid .f .unit { font-size: 11px; color: var(--bn-ink-4); }
+
+.bks-texts .f { margin-bottom: 12px; }
+.bks-texts label { display: block; font-size: 11.5px; color: var(--bn-ink-3); font-weight: 500; margin-bottom: 3px; }
+.bks-texts textarea { width: 100%; min-height: 54px; font-size: 12.5px; }
+
+.bks-url {
+	display: flex; gap: 6px; align-items: center;
+	background: var(--bn-surface-2); border: 1px solid var(--bn-line-2);
+	border-radius: 5px; padding: 8px 10px;
+}
+.bks-url input {
+	flex: 1; border: 0; background: transparent; font-size: 12px;
+	font-family: inherit; color: var(--bn-ink); min-width: 0;
+}
+.bks-warn {
+	background: #fdf4e8; border: 1px solid #f0dcbd; color: #8a5a12;
+	border-radius: 5px; padding: 10px 12px; font-size: 11.5px; line-height: 1.7; margin: 10px 0 0;
+}
+
+table.bks-holiday td, table.bks-holiday th { font-size: 12.5px; vertical-align: middle; }
+</style>
+
+<body>
+	<section id="container">
+
+		<th:block th:replace="~{fragments/admin/common :: topBar}"></th:block>
+
+		<th:block th:replace="~{fragments/admin/common :: sideMenu('booking')}"></th:block>
+
+		<section id="main-content">
+			<section class="wrapper">
+				<div class="row mt">
+					<div class="col-lg-12">
+						<h4><i class="fa fa-angle-right"></i> 장비측정 예약 설정</h4>
+						<p style="color:#8a92a0; font-size:12.5px; margin:-4px 0 12px;">
+							단가와 일정 규칙은 모두 여기서 읽는다. 코드에 박혀 있지 않으므로 바꾸면 신청 화면에 바로 반영된다.
+						</p>
+
+						<div th:if="${bookingMessage}" class="alert alert-success" th:text="${bookingMessage}"></div>
+						<div th:if="${bookingError}" class="alert alert-danger" th:text="${bookingError}"></div>
+
+						<form method="post" action="/admin/booking/setting">
+							<div class="form-panel" style="padding:0">
+
+								<div class="bks-group">
+									<h5>단가</h5>
+									<p class="lead">모두 원 단위, VAT 별도 금액이다.</p>
+									<div class="bks-grid">
+										<div class="f">
+											<label for="shipSamplePrice">발송 시료 1개 (5지점)</label>
+											<input type="number" id="shipSamplePrice" name="shipSamplePrice" min="0" step="1000"
+												   class="form-control" th:value="${setting.shipSamplePrice}">
+										</div>
+										<div class="f">
+											<label for="shipExtraPointPrice">추가 10지점 묶음</label>
+											<input type="number" id="shipExtraPointPrice" name="shipExtraPointPrice" min="0" step="1000"
+												   class="form-control" th:value="${setting.shipExtraPointPrice}">
+										</div>
+										<div class="f">
+											<label for="visit4hPrice">방문 4시간</label>
+											<input type="number" id="visit4hPrice" name="visit4hPrice" min="0" step="1000"
+												   class="form-control" th:value="${setting.visit4hPrice}">
+										</div>
+										<div class="f">
+											<label for="visit8hPrice">방문 8시간</label>
+											<input type="number" id="visit8hPrice" name="visit8hPrice" min="0" step="1000"
+												   class="form-control" th:value="${setting.visit8hPrice}">
+										</div>
+										<div class="f">
+											<label for="reportPrice">분석 리포트 1건</label>
+											<input type="number" id="reportPrice" name="reportPrice" min="0" step="1000"
+												   class="form-control" th:value="${setting.reportPrice}">
+										</div>
+										<div class="f">
+											<label for="visitSelfRate">방문 직접 촬영 배율</label>
+											<input type="number" id="visitSelfRate" name="visitSelfRate" min="0" max="1" step="0.001"
+												   class="form-control" th:value="${setting.visitSelfRate}">
+											<span class="unit">0.7 = 30% 할인</span>
+										</div>
+										<div class="f">
+											<label for="vatPercent">부가세 %</label>
+											<input type="number" id="vatPercent" name="vatPercent" min="0" max="100" step="1"
+												   class="form-control" th:value="${setting.vatPercent}">
+										</div>
+										<div class="f">
+											<label for="urgentPercent">긴급 할증 % (표시용)</label>
+											<input type="number" id="urgentPercent" name="urgentPercent" min="0" max="200" step="1"
+												   class="form-control" th:value="${setting.urgentPercent}">
+											<span class="unit">계산에는 넣지 않는다</span>
+										</div>
+									</div>
+								</div>
+
+								<div class="bks-group">
+									<h5>일정 규칙</h5>
+									<p class="lead">
+										오전·오후 시각은 구독 캘린더에 들어가는 일정의 시작·끝 시각이 된다.
+										슬롯당 수용 건수를 2 이상으로 올리면 같은 칸에 여러 건을 확정할 수 있다.
+									</p>
+									<div class="bks-grid">
+										<div class="f">
+											<label for="morningStart">오전 시작</label>
+											<input type="time" id="morningStart" name="morningStart" class="form-control" th:value="${setting.morningStart}">
+										</div>
+										<div class="f">
+											<label for="morningEnd">오전 끝</label>
+											<input type="time" id="morningEnd" name="morningEnd" class="form-control" th:value="${setting.morningEnd}">
+										</div>
+										<div class="f">
+											<label for="afternoonStart">오후 시작</label>
+											<input type="time" id="afternoonStart" name="afternoonStart" class="form-control" th:value="${setting.afternoonStart}">
+										</div>
+										<div class="f">
+											<label for="afternoonEnd">오후 끝</label>
+											<input type="time" id="afternoonEnd" name="afternoonEnd" class="form-control" th:value="${setting.afternoonEnd}">
+										</div>
+										<div class="f">
+											<label for="slotCapacity">슬롯당 수용 건수</label>
+											<input type="number" id="slotCapacity" name="slotCapacity" min="1" max="20" step="1"
+												   class="form-control" th:value="${setting.slotCapacity}">
+										</div>
+										<div class="f">
+											<label for="leadBusinessDays">신청 가능 시작 (영업일 뒤)</label>
+											<input type="number" id="leadBusinessDays" name="leadBusinessDays" min="0" max="60" step="1"
+												   class="form-control" th:value="${setting.leadBusinessDays}">
+										</div>
+										<div class="f">
+											<label for="maxAheadDays">신청 가능 끝 (며칠 이내)</label>
+											<input type="number" id="maxAheadDays" name="maxAheadDays" min="1" max="365" step="1"
+												   class="form-control" th:value="${setting.maxAheadDays}">
+										</div>
+										<div class="f">
+											<label for="bookingEnabledYn">온라인 신청 받기</label>
+											<select class="form-control" id="bookingEnabledYn" name="bookingEnabledYn">
+												<option value="Y" th:selected="${setting.bookingEnabled}">받는다</option>
+												<option value="N" th:selected="${!setting.bookingEnabled}">받지 않는다</option>
+											</select>
+										</div>
+									</div>
+								</div>
+
+								<div class="bks-group">
+									<h5>이메일 인증</h5>
+									<p class="lead">
+										남의 메일함으로 메일을 쏘는 것을 막는 숫자들이다. 너무 크게 올리지 않는다.
+									</p>
+									<div class="bks-grid">
+										<div class="f">
+											<label for="verifyTtlSeconds">인증번호 유효시간 (초)</label>
+											<input type="number" id="verifyTtlSeconds" name="verifyTtlSeconds" min="60" max="1800" step="30"
+												   class="form-control" th:value="${setting.verifyTtlSeconds}">
+										</div>
+										<div class="f">
+											<label for="verifyResendSeconds">재전송 간격 (초)</label>
+											<input type="number" id="verifyResendSeconds" name="verifyResendSeconds" min="10" max="600" step="10"
+												   class="form-control" th:value="${setting.verifyResendSeconds}">
+										</div>
+										<div class="f">
+											<label for="verifyMaxAttempts">입력 시도 상한</label>
+											<input type="number" id="verifyMaxAttempts" name="verifyMaxAttempts" min="1" max="20" step="1"
+												   class="form-control" th:value="${setting.verifyMaxAttempts}">
+										</div>
+										<div class="f">
+											<label for="verifyMaxPerEmailHour">이메일당 시간당 발송</label>
+											<input type="number" id="verifyMaxPerEmailHour" name="verifyMaxPerEmailHour" min="1" max="50" step="1"
+												   class="form-control" th:value="${setting.verifyMaxPerEmailHour}">
+										</div>
+										<div class="f">
+											<label for="verifyMaxPerIpHour">IP당 시간당 발송</label>
+											<input type="number" id="verifyMaxPerIpHour" name="verifyMaxPerIpHour" min="1" max="200" step="1"
+												   class="form-control" th:value="${setting.verifyMaxPerIpHour}">
+										</div>
+										<div class="f">
+											<label for="verifyTokenTtlSeconds">인증 뒤 제출 유효시간 (초)</label>
+											<input type="number" id="verifyTokenTtlSeconds" name="verifyTokenTtlSeconds" min="300" max="7200" step="60"
+												   class="form-control" th:value="${setting.verifyTokenTtlSeconds}">
+										</div>
+									</div>
+								</div>
+
+								<div class="bks-group bks-texts">
+									<h5>안내 문구</h5>
+									<p class="lead">
+										신청 화면의 예상 금액 아래에 그대로 나간다. 비우면 그 줄이 사라진다.
+										긴급 안내의 <code>{0}</code> 자리에 위에서 정한 할증 %가 들어간다.
+										영문을 비우면 영문 화면에서도 한글이 나간다.
+									</p>
+									<div class="bks-grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+										<div class="f">
+											<label for="guideVatKo">VAT 안내 (한글)</label>
+											<textarea id="guideVatKo" name="guideVatKo" class="form-control" th:text="${setting.guideVatKo}"></textarea>
+										</div>
+										<div class="f">
+											<label for="guideVatEn">VAT 안내 (영문)</label>
+											<textarea id="guideVatEn" name="guideVatEn" class="form-control" th:text="${setting.guideVatEn}"></textarea>
+										</div>
+										<div class="f">
+											<label for="guideUrgentKo">긴급 대응 안내 (한글)</label>
+											<textarea id="guideUrgentKo" name="guideUrgentKo" class="form-control" th:text="${setting.guideUrgentKo}"></textarea>
+										</div>
+										<div class="f">
+											<label for="guideUrgentEn">긴급 대응 안내 (영문)</label>
+											<textarea id="guideUrgentEn" name="guideUrgentEn" class="form-control" th:text="${setting.guideUrgentEn}"></textarea>
+										</div>
+										<div class="f">
+											<label for="guideJigKo">지그 제작비 안내 (한글)</label>
+											<textarea id="guideJigKo" name="guideJigKo" class="form-control" th:text="${setting.guideJigKo}"></textarea>
+										</div>
+										<div class="f">
+											<label for="guideJigEn">지그 제작비 안내 (영문)</label>
+											<textarea id="guideJigEn" name="guideJigEn" class="form-control" th:text="${setting.guideJigEn}"></textarea>
+										</div>
+										<div class="f">
+											<label for="guideFreeFirstKo">최초 측정 무료 안내 (한글)</label>
+											<textarea id="guideFreeFirstKo" name="guideFreeFirstKo" class="form-control" th:text="${setting.guideFreeFirstKo}"></textarea>
+										</div>
+										<div class="f">
+											<label for="guideFreeFirstEn">최초 측정 무료 안내 (영문)</label>
+											<textarea id="guideFreeFirstEn" name="guideFreeFirstEn" class="form-control" th:text="${setting.guideFreeFirstEn}"></textarea>
+										</div>
+										<div class="f">
+											<label for="guideDeductKo">구매 시 차감 안내 (한글)</label>
+											<textarea id="guideDeductKo" name="guideDeductKo" class="form-control" th:text="${setting.guideDeductKo}"></textarea>
+										</div>
+										<div class="f">
+											<label for="guideDeductEn">구매 시 차감 안내 (영문)</label>
+											<textarea id="guideDeductEn" name="guideDeductEn" class="form-control" th:text="${setting.guideDeductEn}"></textarea>
+										</div>
+									</div>
+								</div>
+
+								<div class="bks-group">
+									<h5>알림 받는 곳</h5>
+									<p class="lead">
+										신규 신청·변경·취소 메일을 신청자와 함께 받을 주소, 그리고 하이웍스 메신저 알림을 받을 사내 아이디다.
+									</p>
+									<div class="bks-grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+										<div class="f">
+											<label for="notifyDeptEmail">담당 부서 메일</label>
+											<input type="email" id="notifyDeptEmail" name="notifyDeptEmail" maxlength="255"
+												   class="form-control" th:value="${setting.notifyDeptEmail}">
+										</div>
+										<div class="f">
+											<label for="hiworksNotifyIds">하이웍스 알림 받을 아이디</label>
+											<input type="text" id="hiworksNotifyIds" name="hiworksNotifyIds" maxlength="500"
+												   class="form-control" th:value="${setting.hiworksNotifyIds}"
+												   placeholder="dh_jang, hong">
+											<span class="unit">쉼표로 구분한다</span>
+										</div>
+										<div class="f">
+											<label for="retentionYears">예약 정보 보관 기간 (년)</label>
+											<input type="number" id="retentionYears" name="retentionYears" min="1" max="10" step="1"
+												   class="form-control" th:value="${setting.retentionYears}">
+											<span class="unit">개인정보처리방침에 적은 값과 같아야 한다</span>
+										</div>
+									</div>
+									<div class="bks-warn" th:unless="${hiworksConfigured}">
+										하이웍스 메신저 알림이 꺼져 있다. 서버 환경변수 <code>HIWORKS_OFFICE_TOKEN</code> 이 비어 있다.
+										토큰은 하이웍스 [오피스 관리 &gt; 오피스 API] 에서 발급해 <code>setenv.sh</code> 에 넣는다.
+										값이 없어도 예약 기능은 정상 동작하고 알림만 나가지 않는다.
+									</div>
+								</div>
+
+								<div class="bks-group">
+									<div class="row-line" style="text-align:right">
+										<button type="submit" class="btn btn-theme">설정 저장</button>
+									</div>
+								</div>
+
+							</div>
+						</form>
+
+						<!-- 휴무일 -->
+						<div class="content-panel">
+							<h4 style="padding:12px 14px 0; margin:0; font-size:13px">휴무·예약 불가 일정</h4>
+							<p style="padding:4px 14px 0; margin:0; font-size:11.5px; color:var(--bn-ink-3); line-height:1.6">
+								주말은 넣지 않아도 자동으로 닫힌다. 종일로 넣은 날은 영업일 계산에서도 빠진다.
+							</p>
+
+							<div style="padding:12px 14px">
+								<form method="post" action="/admin/booking/holiday" class="form-inline">
+									<input class="form-control" type="date" name="holidayDate" required style="width:150px">
+									<select class="form-control" name="half" style="width:110px">
+										<option th:each="k : ${slotKinds}" th:value="${k.name()}" th:text="${k.koLabel}"
+												th:selected="${k.name() == 'FULL_DAY'}"></option>
+									</select>
+									<input class="form-control" type="text" name="reason" maxlength="200" placeholder="사유 (선택)" style="width:220px">
+									<button type="submit" class="btn btn-theme push-right">휴무일 넣기</button>
+								</form>
+							</div>
+
+							<table class="table table-striped bks-holiday">
+								<thead>
+									<tr><th>날짜</th><th>시간대</th><th>사유</th><th>관리</th></tr>
+								</thead>
+								<tbody>
+									<tr th:each="h : ${holidays}">
+										<td th:text="${h.date}">2026-12-25</td>
+										<td th:text="${h.half.koLabel}">종일</td>
+										<td th:text="${h.reason}"></td>
+										<td>
+											<form method="post" action="/admin/booking/holiday/delete" style="margin:0">
+												<input type="hidden" name="holidayDate" th:value="${h.date}">
+												<input type="hidden" name="half" th:value="${h.half.name()}">
+												<button type="submit" class="btn btn-danger btn-xs">삭제</button>
+											</form>
+										</td>
+									</tr>
+									<tr th:if="${holidays.isEmpty()}">
+										<td colspan="4" style="text-align:center; color:var(--bn-ink-4); padding:20px 0">
+											넣은 휴무일이 없습니다.
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+
+						<!-- iCal 구독 -->
+						<div class="content-panel" style="padding:14px">
+							<h4 style="margin:0 0 4px; font-size:13px">캘린더 구독 주소 (iCal)</h4>
+							<p style="margin:0 0 12px; font-size:11.5px; color:var(--bn-ink-3); line-height:1.7">
+								하이웍스에서 <strong>내 캘린더 ＋ → 외부 캘린더 구독하기</strong> 를 열고 이 주소를 붙여 넣는다.
+								확정된 일정만 들어가고, 업체명과 개인정보는 담지 않는다.
+								구독창의 <strong>기본 알림 설정</strong>으로 사람마다 알림을 걸 수 있다.
+							</p>
+
+							<div class="bks-url" th:if="${icalConfigured}">
+								<input type="text" id="icalUrl" th:value="${icalUrl}" readonly
+									   onclick="this.select()" aria-label="캘린더 구독 주소">
+								<button type="button" class="btn btn-primary btn-xs" id="icalCopy">복사</button>
+							</div>
+
+							<div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap">
+								<form method="post" action="/admin/booking/ical/regenerate" style="margin:0">
+									<button type="submit" class="btn btn-theme btn-xs"
+											th:text="${icalConfigured} ? '주소 다시 만들기' : '구독 주소 만들기'">구독 주소 만들기</button>
+								</form>
+								<form method="post" action="/admin/booking/ical/revoke" style="margin:0" th:if="${icalConfigured}">
+									<button type="submit" class="btn btn-danger btn-xs">구독 닫기</button>
+								</form>
+							</div>
+
+							<div class="bks-warn" th:unless="${icalConfigured}">
+								아직 구독 주소가 없다. <strong>구독 주소 만들기</strong> 를 누르면 40자 난수로 주소를 만든다.
+								만들기 전에는 피드가 404 로 닫혀 있어 아무도 일정을 볼 수 없다.
+							</div>
+
+							<div class="bks-warn" th:if="${icalConfigured}">
+								<strong>주소를 아는 사람은 누구나 확정 일정을 볼 수 있다.</strong>
+								다시 만들면 옛 주소는 그 자리에서 죽으므로, 구독 중인 사람은 모두 새 주소로 다시 등록해야 한다.
+								<span th:if="${icalFromEnv}">
+									<br>지금 주소는 서버 환경변수 <code>HIWORKS_ICAL_TOKEN</code> 에서 온 것이다.
+									여기서 다시 만들면 그때부터는 DB 값이 쓰이고 환경변수는 무시된다.
+								</span>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</section>
+		</section>
+
+		<th:block th:replace="~{fragments/admin/common :: scriptSrc}"></th:block>
+	</section>
+	<script th:src="@{/administration/app/bookingManager.js}"></script>
+</body>
+</html>

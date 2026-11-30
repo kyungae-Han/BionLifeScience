@@ -53,8 +53,9 @@ public class NameCardAdminService {
 	 * (같은 주소가 둘이면 글자로 박힌 주소가 이긴다)
 	 */
 	private static final Set<String> RESERVED_SLUGS = Set.of(
-			"about", "address", "admin", "administration", "api", "brandlist", "brandproductdetail",
-			"brandproductsorted", "card", "certifications", "clientdelete", "clientinsert", "contact",
+			"about", "address", "admin", "administration", "analysis-service", "api",
+			"brandlist", "brandproductdetail",
+			"brandproductsorted", "calendar", "card", "certifications", "clientdelete", "clientinsert", "contact",
 			"contact-body", "css", "error", "favicon", "front", "history", "images", "index", "join",
 			"js", "login", "logout", "memberlogin", "memberloginform", "namecard", "noticedetail",
 			"noticelist", "privacy", "privacy-policy", "productoverall", "references", "rnd", "robots",

@@ -1,0 +1,123 @@
+<!doctype html>
+<!--/*
+  예약 일정표. 신청하지 않고 일정만 보러 오는 화면이다.
+
+  신청서의 달력과 같은 마크업·CSS 를 쓰지만 날짜를 고를 수 없다.
+  고르기·시간대·희망 일정이 없으므로 스크립트도 따로 둔다 (bookingSchedule.js).
+*/-->
+<html dir="ltr" lang="ko" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{/fragments/front/common :: headSrc(#{booking.schedule.meta})}">
+</head>
+
+<link rel="stylesheet" th:href="@{/front/css/booking.css}">
+
+<body class="stretched">
+<div id="wrapper" class="clearfix">
+
+	<th:block th:replace="~{/fragments/front/common :: headerSrc(false, ${menuList})}"></th:block>
+
+	<section id="snb" class="clearfix p-lg-4">
+		<ol class="breadcrumb mb-0">
+			<li class="breadcrumb-item"><a href="/index" th:text="#{booking.breadcrumb.home}">메인</a></li>
+			<li class="breadcrumb-item"><a href="/analysis-service/booking" th:text="#{booking.breadcrumb.current}">장비측정 예약</a></li>
+			<li class="breadcrumb-item active" th:text="#{booking.schedule.title}">예약 일정표</li>
+		</ol>
+	</section>
+
+	<div class="bk-scope">
+	<div class="wrap">
+
+	<div style="display:grid;gap:40px">
+
+		<section class="intro">
+			<span class="eyebrow">PA-MICRO</span>
+			<h1 th:text="#{booking.schedule.title}">예약 일정표</h1>
+			<p class="lead" th:text="#{booking.schedule.lead}">방문 측정이 가능한 날입니다. 신청은 예약 신청 화면에서 받습니다.</p>
+			<ul class="facts">
+				<li th:text="|#{booking.slot.morning} ${setting.morningStart}–${setting.morningEnd}|">오전 09:00–13:00</li>
+				<li th:text="|#{booking.slot.afternoon} ${setting.afternoonStart}–${setting.afternoonEnd}|">오후 14:00–18:00</li>
+				<li th:text="|이용일 ${setting.leadBusinessDays}영업일 전까지 신청|">이용일 3영업일 전까지 신청</li>
+				<li th:text="|${setting.maxAheadDays}일 앞까지|">60일 앞까지</li>
+			</ul>
+			<div class="actions">
+				<a class="btn" href="/analysis-service/booking" th:text="#{booking.pricing.toBooking}">예약 신청 →</a>
+				<button type="button" class="btn ghost" data-open-pricing
+						th:text="#{booking.nav.pricing.open}">요금 안내 보기</button>
+			</div>
+		</section>
+
+		<section class="cal" aria-labelledby="month">
+			<div class="cal-head">
+				<button type="button" class="nav" id="prev" aria-label="이전 달">←</button>
+				<h2 id="month" aria-live="polite">&nbsp;</h2>
+				<button type="button" class="nav" id="next" aria-label="다음 달">→</button>
+			</div>
+			<div class="grid" id="grid" role="grid"></div>
+			<div class="legend">
+				<span><i class="ico-open"></i><span th:text="#{booking.state.open}">가능</span></span>
+				<span><i style="background:var(--booked)"></i><span th:text="#{booking.state.full}">예약 완료</span></span>
+				<span><i style="background:var(--closed)"></i><span th:text="#{booking.state.closed}">휴무·신청 기간 밖</span></span>
+				<span th:text="#{booking.legend.bars}">막대 위는 오전, 아래는 오후</span>
+			</div>
+			<p class="status" id="status" th:text="#{booking.status.loading}">일정을 불러오는 중입니다…</p>
+			<p class="small" th:text="#{booking.schedule.note}">발송 측정은 달력과 무관합니다. 신청 화면에서 발송 예정일만 알려 주시면 됩니다.</p>
+		</section>
+
+	</div>
+
+	<div class="modal" id="priceModal" hidden role="dialog" aria-modal="true" aria-labelledby="priceModalTitle">
+		<div class="modal-box">
+			<div class="modal-head">
+				<h2 id="priceModalTitle" th:text="#{booking.pricing.title}">측정 요금 안내</h2>
+				<button type="button" class="btn ghost x" id="priceClose" th:text="#{booking.close}">닫기</button>
+			</div>
+			<div class="modal-body" th:data-src="@{/analysis-service/booking/pricing(embed=1)}"
+				 th:data-loading="#{booking.status.loading}"></div>
+		</div>
+	</div>
+
+	</div>
+	</div>
+
+	<th:block th:replace="~{/fragments/front/common :: quickSrc}"></th:block>
+	<th:block th:replace="~{/fragments/front/common :: footerSrc}"></th:block>
+</div>
+<th:block th:replace="~{/fragments/front/common :: scriptSrc}"></th:block>
+
+<th:block th:replace="~{/fragments/front/bookingPrices :: prices}"></th:block>
+
+<script th:inline="javascript">
+	window.BION_SCHEDULE = {
+		urls: {
+			calendar: /*[[@{/analysis-service/booking/calendar}]]*/ '',
+			pricing:  /*[[@{/analysis-service/booking/pricing(embed=1)}]]*/ ''
+		},
+		today:    /*[[${today}]]*/ '',
+		earliest: /*[[${earliest}]]*/ '',
+		latest:   /*[[${latest}]]*/ '',
+		slotLabels: {
+			MORNING:   /*[[#{booking.slot.morning}]]*/ '',
+			AFTERNOON: /*[[#{booking.slot.afternoon}]]*/ ''
+		},
+		dow: [
+			/*[[#{booking.dow.sun}]]*/ '', /*[[#{booking.dow.mon}]]*/ '', /*[[#{booking.dow.tue}]]*/ '',
+			/*[[#{booking.dow.wed}]]*/ '', /*[[#{booking.dow.thu}]]*/ '', /*[[#{booking.dow.fri}]]*/ '',
+			/*[[#{booking.dow.sat}]]*/ ''
+		],
+		words: {
+			open:        /*[[#{booking.state.open}]]*/ '',
+			booked:      /*[[#{booking.state.full}]]*/ '',
+			closed:      /*[[#{booking.state.closed}]]*/ '',
+			closedShort: /*[[#{booking.state.closed.short}]]*/ ''
+		},
+		labels: {
+			earliest: /*[[#{booking.status.earliest}]]*/ '',
+			loadFail: /*[[#{booking.status.fail}]]*/ '',
+			calcExample: /*[[#{booking.calc.example}]]*/ ''
+		}
+	};
+</script>
+<script th:src="@{/front/js/quote.js}"></script>
+<script th:src="@{/front/js/bookingSchedule.js}"></script>
+</body>
+</html>

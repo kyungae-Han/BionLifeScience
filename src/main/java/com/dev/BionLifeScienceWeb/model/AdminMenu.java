@@ -72,7 +72,12 @@ public enum AdminMenu {
 			"enNameManager"),
 
 	PAGE_TEXT("pageText", "페이지 문구 관리", "/admin/pageTextManager",
-			"pageTextManager");
+			"pageTextManager"),
+
+	// 주소가 전부 /admin/booking/... 이라 첫 칸 하나로 하위 화면과 동작이 모두 덮인다.
+	// 새 동작을 만들어도 /admin/booking/ 아래에 두면 여기를 고치지 않아도 된다
+	BOOKING("booking", "장비측정 예약", "/admin/booking/manager",
+			"booking");
 
 	private final String code;
 	private final String label;

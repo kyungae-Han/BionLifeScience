@@ -30,6 +30,8 @@ server:
 app:
   # canonical / og:url / sitemap.xml 의 절대 URL 기준
   base-url: https://bionlifescience.com
+  # 회사 공용 메일. 예약 접수 알림의 받는 곳이자 모든 예약 메일의 Reply-To 다
+  company-mail: info@bionlifescience.com
   verification:
     # 네이버 서치어드바이저 > 사이트 소유확인
     naver: 9514eb1c8c3941a3324eca020991e321ced120e2

@@ -60,9 +60,15 @@ public class WebConfig implements WebMvcConfigurer {
 
   @Override
   public void addInterceptors(InterceptorRegistry registry) {
-    // 고객문의 폼에만 속도 제한 적용
+    // 메일을 보내는 주소에만 속도 제한 적용.
+    //
+    // 예약 신청 제출(/analysis-service/booking)과 인증번호 확인은 여기에 넣지 않는다.
+    // addPathPatterns 는 메서드를 가리지 않아 신청 화면을 여는 GET 까지 세어 버리고,
+    // 이 인터셉터는 IP 하나당 10분에 5회를 모든 주소에 걸쳐 함께 센다.
+    // 제출은 1회용 인증 토큰이, 번호 확인은 EmailVerificationService 의
+    // 시도 횟수·시간당 상한이 각각 막는다.
     registry.addInterceptor(rateLimitInterceptor)
-            .addPathPatterns("/clientInsert");
+            .addPathPatterns("/clientInsert", "/analysis-service/booking/verify/send");
 
     // 일반회원은 관리자가 준 대카테고리만 쓴다. /clientDelete 는 /admin 밖이지만 문의사항 삭제다
     registry.addInterceptor(adminMenuInterceptor)

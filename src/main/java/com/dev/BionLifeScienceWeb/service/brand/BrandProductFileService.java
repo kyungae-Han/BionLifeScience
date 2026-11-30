@@ -1,5 +1,7 @@
 package com.dev.BionLifeScienceWeb.service.brand;
 
+import com.dev.BionLifeScienceWeb.util.FileNames;
+
 import java.io.File;
 import java.io.IOException;
 import java.net.URLEncoder;
@@ -82,7 +84,7 @@ public class BrandProductFileService {
         		} 
         		
         		//String encodedFileName = URLEncoder.encode(file.getOriginalFilename(), StandardCharsets.UTF_8).replaceAll("\\+", "%20");
-        		 String new_file_name = generatedString +  "_" + file.getOriginalFilename();
+        		 String new_file_name = generatedString + FileNames.ext(file.getOriginalFilename());
         		 
         		 
                 if(env.equals("local")) {

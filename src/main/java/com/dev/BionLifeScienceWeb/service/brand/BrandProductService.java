@@ -1,5 +1,7 @@
 package com.dev.BionLifeScienceWeb.service.brand;
 
+import com.dev.BionLifeScienceWeb.util.FileNames;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -398,7 +400,7 @@ public class BrandProductService {
 		String specPath = commonPath + "/brandproduct/" + productCode +  "/spec"; 
 		String specRoad = "/upload/brandproduct/" + productCode +  "/spec"; 
 
-		String overviewFileName = generatedString + "_" + productOverviewImage.getOriginalFilename();
+		String overviewFileName = generatedString + FileNames.ext(productOverviewImage.getOriginalFilename());
 
 		int index = 1;
 		if(brandProductRepository.findFirstIndex().isPresent()) {
@@ -420,7 +422,7 @@ public class BrandProductService {
 				specFileFolder.mkdirs();
 			}
 			
-			String specFileName = generatedString + "_" + productSpecImage.getOriginalFilename();
+			String specFileName = generatedString + FileNames.ext(productSpecImage.getOriginalFilename());
 			File specDest = env.equals("local")
 					? new File(absolutePath + specPath + "/" + specFileName)
 					: new File(specPath + "/" + specFileName);
@@ -482,7 +484,7 @@ public class BrandProductService {
 	            overviewDir.mkdirs();
 	        }
 
-	        String overviewFileName = generatedString + "_" + productOverviewImage.getOriginalFilename();
+	        String overviewFileName = generatedString + FileNames.ext(productOverviewImage.getOriginalFilename());
 
 	        File dest = env.equals("local")
 	                ? new File(absolutePath + overviewPath + "/" + overviewFileName)
@@ -513,7 +515,7 @@ public class BrandProductService {
 	            specDir.mkdirs();
 	        }
 
-	        String specFileName = generatedString + "_" + productSpecImage.getOriginalFilename();
+	        String specFileName = generatedString + FileNames.ext(productSpecImage.getOriginalFilename());
 
 	        File dest = env.equals("local")
 	                ? new File(absolutePath + specPath + "/" + specFileName)
@@ -642,7 +644,7 @@ public class BrandProductService {
 				return "NONE";
 			}
 
-			String overviewFileName = generatedString + "_" + productOverviewImage.getOriginalFilename();
+			String overviewFileName = generatedString + FileNames.ext(productOverviewImage.getOriginalFilename());
 			if (env.equals("local")) {
 				overviewFileFolder = new File(absolutePath + overviewPath + "/" + overviewFileName);
 			} else if (env.equals("prod")) {
@@ -695,7 +697,7 @@ public class BrandProductService {
 				return "NONE";
 			}
 
-			String specFileName = generatedString + "_" + productSpecImage.getOriginalFilename();
+			String specFileName = generatedString + FileNames.ext(productSpecImage.getOriginalFilename());
 
 			if (env.equals("local")) {
 				specFileFolder = new File(absolutePath + specPath + "/" + specFileName);

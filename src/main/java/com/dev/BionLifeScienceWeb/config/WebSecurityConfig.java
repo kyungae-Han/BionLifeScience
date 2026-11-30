@@ -11,8 +11,15 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.header.writers.DelegatingRequestMatcherHeaderWriter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
+import org.springframework.security.web.header.writers.frameoptions.XFrameOptionsHeaderWriter;
+import org.springframework.security.web.header.writers.frameoptions.XFrameOptionsHeaderWriter.XFrameOptionsMode;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.security.web.util.matcher.AnyRequestMatcher;
+import org.springframework.security.web.util.matcher.NegatedRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.thymeleaf.extras.springsecurity6.dialect.SpringSecurityDialect;
 
 import com.dev.BionLifeScienceWeb.handler.AjaxAuthenticationEntryPoint;
@@ -41,6 +48,21 @@ public class WebSecurityConfig {
     /**
      * SecurityFilterChain: Spring Security 6 버전 적용
      */
+    /**
+     * 같은 사이트 안에서 iframe 으로 띄우라고 만들어 둔 주소들.
+     *
+     * 고객문의 모달의 개인정보처리방침·이용약관, 회사소개, 예약 신청이 이 주소를 띄운다.
+     * 컨트롤러에서 X-Frame-Options 를 SAMEORIGIN 으로 넣어 두었지만,
+     * 시큐리티의 XFrameOptionsHeaderWriter 가 **응답을 내보내는 시점에 조건 없이 덮어써서**
+     * 실제로는 DENY 가 나갔다. 그래서 이 iframe 들이 전부 열리지 않고 있었다 (2026-11-30 확인).
+     *
+     * 아래에서 기본 writer 를 끄고, 이 주소에만 SAMEORIGIN 을, 나머지 전부에는 DENY 를 쓴다.
+     * 전역을 SAMEORIGIN 으로 내리지 않는다.
+     */
+    private static final RequestMatcher SAME_ORIGIN_FRAMES = new OrRequestMatcher(
+            new AntPathRequestMatcher("/front/company/privacy-policy/iframe"),
+            new AntPathRequestMatcher("/front/company/privacy/iframe"));
+
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
     	http
@@ -69,6 +91,13 @@ public class WebSecurityConfig {
             .referrerPolicy(referrer -> referrer
                 .policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)
             )
+            .frameOptions(frame -> frame.disable())
+            .addHeaderWriter(new DelegatingRequestMatcherHeaderWriter(
+                SAME_ORIGIN_FRAMES,
+                new XFrameOptionsHeaderWriter(XFrameOptionsMode.SAMEORIGIN)))
+            .addHeaderWriter(new DelegatingRequestMatcherHeaderWriter(
+                new NegatedRequestMatcher(SAME_ORIGIN_FRAMES),
+                new XFrameOptionsHeaderWriter(XFrameOptionsMode.DENY)))
         )
         .csrf(csrf -> csrf.disable())
         .authorizeHttpRequests(auth -> auth
