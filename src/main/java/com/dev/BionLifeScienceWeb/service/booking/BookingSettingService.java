@@ -81,10 +81,18 @@ public class BookingSettingService {
 		row.setSettingId(AnalysisSetting.ONLY_ID);
 
 		copyIfPresent(form, row);
-		row.setUpdatedBy(adminId);
+		row.setUpdatedBy(fit(adminId, 100));
 		settingRepository.save(row);
 
 		clearCacheAfterCommit();
+	}
+
+	/** 칸보다 긴 값이 들어와도 저장이 깨지지 않게 자른다 */
+	private String fit(String value, int max) {
+		if (value == null) {
+			return null;
+		}
+		return value.length() <= max ? value : value.substring(0, max);
 	}
 
 	private void copyIfPresent(AnalysisSetting from, AnalysisSetting to) {
