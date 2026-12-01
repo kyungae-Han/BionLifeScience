@@ -39,6 +39,10 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.dev.BionLifeScienceWeb.repository.page.PageGroupRepository;
+import com.dev.BionLifeScienceWeb.dto.NavMenuForm;
+import com.dev.BionLifeScienceWeb.util.AdminId;
+import com.dev.BionLifeScienceWeb.service.NavMenuService;
 import com.dev.BionLifeScienceWeb.controller.api.SummernoteImageProcessor;
 import com.dev.BionLifeScienceWeb.model.AdminMenu;
 import com.dev.BionLifeScienceWeb.model.AllowedEmailAddress;
@@ -78,7 +82,9 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Controller
 @RequestMapping("/admin")
 @RequiredArgsConstructor
@@ -99,6 +105,8 @@ public class AdminController {
 	private final MemberService memberService;
 	private final PageContentAdminService pageContentAdminService;
 	private final PageGroupAdminService pageGroupAdminService;
+	private final NavMenuService navMenuService;
+	private final PageGroupRepository pageGroupRepository;
 	
 	
 	private final MemberRepository memberRepository;
@@ -727,7 +735,63 @@ public class AdminController {
 		model.addAttribute("email",companyEmailRepository.findAll());
 		model.addAttribute("tldList", allowedEmailTldRepository.findAll());
 		model.addAttribute("allowedEmailList", allowedEmailAddressRepository.findAll());
+		model.addAttribute("navMenus", navMenuService.all());
+		model.addAttribute("pageGroups", pageGroupRepository.findByUseYnOrderByGroupIndexAscPageGroupIdDesc("Y"));
 		return "admin/siteManager";
+	}
+
+	@PostMapping("/navMenuSave")
+	public String navMenuSave(
+			@ModelAttribute NavMenuForm form,
+			@RequestParam(name = "visibleId", required = false) List<Long> visibleId,
+			@RequestParam(name = "newWindowId", required = false) List<Long> newWindowId,
+			RedirectAttributes redirect) {
+		try {
+			navMenuService.saveAll(form.getMenus(), visibleId, newWindowId, AdminId.current());
+			redirect.addFlashAttribute("navMenuMessage", "상단 메뉴를 저장했습니다.");
+		} catch (RuntimeException e) {
+			log.error("상단 메뉴 저장 실패", e);
+			redirect.addFlashAttribute("navMenuError", navMenuReason(e));
+		}
+		return "redirect:/admin/siteManager";
+	}
+
+	@PostMapping("/navMenuAdd")
+	public String navMenuAdd(
+			@RequestParam(name = "nameKo", required = false) String nameKo,
+			@RequestParam(name = "nameEn", required = false) String nameEn,
+			@RequestParam(name = "url", required = false) String url,
+			@RequestParam(name = "newWindow", required = false) String newWindow,
+			RedirectAttributes redirect) {
+		try {
+			navMenuService.add(nameKo, nameEn, url, newWindow != null, AdminId.current());
+			redirect.addFlashAttribute("navMenuMessage", "메뉴를 추가했습니다.");
+		} catch (RuntimeException e) {
+			log.error("상단 메뉴 추가 실패", e);
+			redirect.addFlashAttribute("navMenuError", navMenuReason(e));
+		}
+		return "redirect:/admin/siteManager";
+	}
+
+	@PostMapping("/navMenuDelete")
+	public String navMenuDelete(
+			@RequestParam(name = "deleteId", required = false) Long deleteId,
+			RedirectAttributes redirect) {
+		try {
+			navMenuService.remove(deleteId);
+			redirect.addFlashAttribute("navMenuMessage", "메뉴를 삭제했습니다.");
+		} catch (RuntimeException e) {
+			log.error("상단 메뉴 삭제 실패. deleteId={}", deleteId, e);
+			redirect.addFlashAttribute("navMenuError", navMenuReason(e));
+		}
+		return "redirect:/admin/siteManager";
+	}
+
+	private String navMenuReason(RuntimeException e) {
+		if (e instanceof IllegalArgumentException && e.getMessage() != null) {
+			return e.getMessage();
+		}
+		return "처리하지 못했습니다. nav_menu 테이블이 있는지 확인해 주세요.";
 	}
 	
 	@RequestMapping(value = "/companyInfoInsert",

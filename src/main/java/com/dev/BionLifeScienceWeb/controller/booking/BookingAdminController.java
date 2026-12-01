@@ -8,9 +8,6 @@ import java.time.YearMonth;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,7 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.dev.BionLifeScienceWeb.model.Member;
+import com.dev.BionLifeScienceWeb.util.AdminId;
 import com.dev.BionLifeScienceWeb.exception.BookingException;
 import com.dev.BionLifeScienceWeb.model.booking.AnalysisBooking;
 import com.dev.BionLifeScienceWeb.model.booking.AnalysisSetting;
@@ -264,18 +261,6 @@ public class BookingAdminController {
 	}
 
 	private String adminId() {
-		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-		if (authentication == null) {
-			return null;
-		}
-		Object principal = authentication.getPrincipal();
-		if (principal instanceof Member member) {
-			return member.getUsername();
-		}
-		if (principal instanceof UserDetails details) {
-			return details.getUsername();
-		}
-		String name = authentication.getName();
-		return name != null && name.length() > 100 ? name.substring(0, 100) : name;
+		return AdminId.current();
 	}
 }

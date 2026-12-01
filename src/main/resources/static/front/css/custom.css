@@ -535,3 +535,56 @@ html[lang="en"] #top-search > a {
 .owl-carousel.owl-nav-hover-fixed .owl-nav [class*="owl-"] {
   pointer-events: auto;
 }
+
+
+/* 햄버거 메뉴 맨 아래 회사정보 */
+
+/* 목록의 h-100 이 메뉴 패널을 꽉 채워 회사정보를 화면 밖으로 밀어낸다.
+   내용 높이만큼만 차지하게 해서 마지막 메뉴 바로 밑에 붙인다 */
+@media (max-width: 991px) {
+  .mobile-primary-menu .mobile-menu-scroll.h-100 {
+    height: auto !important;
+  }
+}
+
+.mobile-company {
+  margin: 18px 0 0;
+  padding: 16px 18px 24px;
+  border-top: 1px solid #e9ecef;
+  background: #fafbfc;
+}
+
+.mobile-company .mc-name {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #152238;
+  line-height: 1.4;
+}
+
+.mobile-company .mc-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #55627a;
+  word-break: keep-all;
+}
+
+.mobile-company .mc-line:last-child {
+  margin-bottom: 0;
+}
+
+.mobile-company .mc-line i {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  font-size: 13px;
+  color: #8b95a6;
+}
+
+.mobile-company .mc-line a {
+  color: #55627a;
+  text-decoration: none;
+}

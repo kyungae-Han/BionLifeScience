@@ -1366,3 +1366,25 @@ ul.sidebar-menu > li:first-child { margin-top: 25px; }
   font-size: 12px;
   text-align: center;
 }
+
+
+/* 회사정보관리 > 상단 메뉴 관리 */
+.nav-menu-table th.c-order { width: 72px; }
+.nav-menu-table th.c-mini,
+.nav-menu-table td.c-mini { width: 56px; text-align: center; }
+.nav-menu-table td { vertical-align: middle; }
+.nav-menu-table .form-control { height: 32px; padding: 4px 8px; font-size: 13px; }
+.nav-menu-table .fixed-kind { color: var(--bn-ink-3); font-size: 13px; }
+.nav-menu-table input[type="checkbox"] { margin: 0; }
+
+.nav-menu-foot { display: flex; justify-content: flex-end; padding-top: 4px; }
+
+.nav-menu-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+	margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--bn-line-3); }
+.nav-menu-add h5 { width: 100%; margin: 0 0 4px; font-size: 13px; color: var(--bn-ink-3); }
+.nav-menu-add .form-control { width: auto; min-width: 150px; height: 32px; padding: 4px 8px; font-size: 13px; }
+.nav-menu-add .new-window { display: inline-flex; align-items: center; gap: 5px; margin: 0; font-weight: 400; }
+.nav-menu-add .btn { margin-left: auto; }
+
+/* 문의 목록의 수신일시가 쪼개지지 않게 */
+.nowrap { white-space: nowrap; }

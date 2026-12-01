@@ -15,6 +15,7 @@
 
 		<section id="main-content">
 			<section class="wrapper">
+
 				<div class="row mt">
 					<div class="col-lg-8">
 						<h4>
@@ -84,6 +85,92 @@
 										<p class="help-block">* [확인] 버튼 클릭 시 작성된 내용으로 저장되어 반영 됩니다.</p>
 									</div>
 								</div>
+							</form>
+						</div>
+					</div>
+				</div>
+
+				<div class="row mt">
+					<div class="col-lg-8">
+						<h4>
+							<i class="fa fa-angle-right"></i> 상단 메뉴 관리
+						</h4>
+						<span class="alsert-messate">* 홈페이지 맨 위 메뉴입니다. 순서 숫자가 작을수록 왼쪽에 옵니다. 노출을 끄면 메뉴에서만 사라지고 주소는 그대로 열립니다.</span>
+						<div class="form-panel">
+							<div class="alert alert-success" th:if="${navMenuMessage}" th:text="${navMenuMessage}"></div>
+							<div class="alert alert-danger" th:if="${navMenuError}" th:text="${navMenuError}"></div>
+
+							<form role="form" method="post" action="/admin/navMenuSave">
+								<table class="table table-advance nav-menu-table">
+									<thead>
+										<tr>
+											<th class="c-order">순서</th>
+											<th>이름 (한글)</th>
+											<th>이름 (영문)</th>
+											<th>연결</th>
+											<th class="c-mini">노출</th>
+											<th class="c-mini">새창</th>
+											<th class="c-mini">삭제</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr th:each="m, s : ${navMenus}">
+											<td>
+												<input type="hidden" th:name="|menus[${s.index}].menuId|" th:value="${m.menuId}">
+												<input type="number" class="form-control" min="0" max="99" step="1"
+													   th:name="|menus[${s.index}].menuIndex|" th:value="${m.menuIndex}">
+											</td>
+											<td>
+												<input type="text" class="form-control" maxlength="100" required="required"
+													   th:name="|menus[${s.index}].nameKo|" th:value="${m.nameKo}">
+											</td>
+											<td>
+												<input type="text" class="form-control" maxlength="100" placeholder="비우면 한글로 나갑니다"
+													   th:name="|menus[${s.index}].nameEn|" th:value="${m.nameEn}">
+											</td>
+											<td>
+												<input th:if="${m.link}" type="text" class="form-control" maxlength="255"
+													   list="navMenuPaths" placeholder="/rnd 또는 https://..."
+													   th:name="|menus[${s.index}].url|" th:value="${m.url}">
+												<span th:if="${m.product}" class="fixed-kind">브랜드 · 제품 트리</span>
+												<span th:if="${m.modal}" class="fixed-kind">고객문의 모달</span>
+											</td>
+											<td class="c-mini">
+												<input type="checkbox" name="visibleId" th:value="${m.menuId}" th:checked="${m.visible}">
+											</td>
+											<td class="c-mini">
+												<input th:if="${m.link}" type="checkbox" name="newWindowId"
+													   th:value="${m.menuId}" th:checked="${m.newWindow}">
+											</td>
+											<td class="c-mini">
+												<button th:unless="${m.system}" type="submit" class="btn btn-danger btn-xs"
+														formaction="/admin/navMenuDelete" formnovalidate="formnovalidate"
+														name="deleteId" th:value="${m.menuId}" th:title="|${m.nameKo} 삭제|"
+														onclick="return confirm('이 메뉴를 지웁니다. 저장하지 않은 수정은 함께 사라집니다. 계속할까요?')">
+													<i class="fa fa-trash"></i>
+												</button>
+												<span th:if="${m.system}" class="fixed-kind">&mdash;</span>
+											</td>
+										</tr>
+									</tbody>
+								</table>
+
+								<datalist id="navMenuPaths">
+									<option th:each="g : ${pageGroups}" th:value="|/${g.basePath}|" th:label="${g.groupName}"></option>
+								</datalist>
+
+								<div class="nav-menu-foot">
+									<button type="submit" class="btn btn-theme">저장</button>
+								</div>
+							</form>
+
+							<form role="form" method="post" action="/admin/navMenuAdd" class="nav-menu-add">
+								<h5>메뉴 추가</h5>
+								<input type="text" name="nameKo" class="form-control" maxlength="100" required="required" placeholder="이름 (한글)">
+								<input type="text" name="nameEn" class="form-control" maxlength="100" placeholder="이름 (영문)">
+								<input type="text" name="url" class="form-control" maxlength="255" list="navMenuPaths" placeholder="/rnd 또는 https://...">
+								<label class="new-window"><input type="checkbox" name="newWindow" value="Y"> 새창</label>
+								<button type="submit" class="btn btn-theme">추가</button>
 							</form>
 						</div>
 					</div>
