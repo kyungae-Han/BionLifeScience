@@ -114,7 +114,11 @@ spring:
       max-file-size: 1000MB
       max-request-size: -1
   mail:
-    host: smtp.hiworks.com
+    # 반드시 smtps (s 있음). smtp.hiworks.com 은 TLS_RSA_* 암호로만 붙는데
+    # 그 계열은 최근 JDK 보안 패치에서 기본으로 꺼져 handshake_failure 가 난다.
+    # 2026-11-16~18 카페24 OpenJDK 패치 뒤 운영 메일이 전부 막혔다 (2026-12-01 확인).
+    # smtps.hiworks.com 은 TLS 1.3 으로 붙는다. 하이웍스 공식 안내도 이 주소다.
+    host: smtps.hiworks.com
     port: 465
     username: ${HIWORKS_MAIL_USERNAME}
     password: ${HIWORKS_MAIL_PASSWORD}
@@ -122,6 +126,7 @@ spring:
     properties:
       mail.smtp.auth: true
       mail.smtp.ssl.enable: true
+      mail.smtp.ssl.trust: smtps.hiworks.com
       mail.smtp.starttls.enable: false
   upload.path: /home/hosting_users/bionls/tomcat/webapps
   upload.env: prod

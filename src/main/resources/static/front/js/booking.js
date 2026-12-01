@@ -127,6 +127,7 @@
 		setCount('visit8hCount', full ? Math.max(1, num('visit8hCount')) : 0);
 
 		if (state.selSlot && allowedKinds().indexOf(state.selSlot) < 0) { clearWish(); }
+		renderMonth();
 	}
 
 	function hideField(name, hidden) {
@@ -149,8 +150,20 @@
 		var row = state.slots[date];
 		return (row && row[half]) || 'closed';
 	}
+	/**
+	 * 달력에서 고를 수 있는 날인지.
+	 *
+	 * 종일을 고른 상태에서는 **반쪽만 빈 날을 고를 수 없게** 한다.
+	 * 한쪽만 비어 있어도 '가능' 으로 보이면, 눌러 본 뒤에야 시간대 세 칸이
+	 * 모두 잠겨 있는 것을 알게 된다 (2026-11-30 확인).
+	 */
 	function bookable(date) {
-		return stateOf(date, 'am') === 'open' || stateOf(date, 'pm') === 'open';
+		var am = stateOf(date, 'am') === 'open';
+		var pm = stateOf(date, 'pm') === 'open';
+		if (isVisit() && currentDuration() === 'FULL') {
+			return am && pm;
+		}
+		return am || pm;
 	}
 	function word(st) {
 		return st === 'open' ? CFG.words.open : st === 'booked' ? CFG.words.booked : CFG.words.closed;
