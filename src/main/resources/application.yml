@@ -5,6 +5,8 @@ spring:
   profiles:
     active: prod
   thymeleaf:
+    # 로컬에서 화면을 고치면 바로 보이게 꺼 둔다. 운영(prod)에서는 다시 켠다.
+    # 끈 채로 운영하면 요청마다 템플릿을 다시 해석한다
     cache: false
   # 화면 문구 번역. messages.properties(한글) / messages_en.properties(영문)
   messages:
@@ -13,16 +15,20 @@ spring:
     # 서버 로케일을 따라가지 않게 한다. 영문이 없으면 한글로 떨어진다
     fallback-to-system-locale: false
 server:
+  # WAR 로 톰캣에 올리면 이 값은 쓰이지 않는다. 운영 톰캣은 커넥터 8515 를 쓴다
   port: 8080
   servlet:
     context-path: /
     session:
-      timeout: 1440m      # 60m * 24h * 30d
+      timeout: 1440m      # 24시간
       cookie:
-        max-age: 1440m    # 60m * 24h * 30d
+        max-age: 1440m    # 24시간
         name: SID
         http-only: true
         secure: true
+        # 다른 사이트에서 넘어온 요청에는 쿠키를 보내지 않는다 (CSRF 완화).
+        # 요즘 브라우저의 기본값과 같다 — 명시만 해 둔다
+        same-site: lax
   tomcat:
     max-http-form-post-size: 1000MB		 				
 
