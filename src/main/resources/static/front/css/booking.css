@@ -356,6 +356,21 @@
 .bk-scope .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); margin-right: 6px; vertical-align: 1px; }
 .bk-scope .table-wrap td .tag { display: block; width: fit-content; margin: 0 0 4px; }
 
+@media (max-width: 640px) {
+	.bk-scope .table-wrap { overflow-x: visible; }
+	.bk-scope .table-wrap table { min-width: 0; display: block; }
+	.bk-scope .table-wrap thead { display: none; }
+	.bk-scope .table-wrap tbody { display: block; }
+	.bk-scope .table-wrap tr { display: grid; gap: 3px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+	.bk-scope .table-wrap tr:last-child { border-bottom: 0; }
+	.bk-scope .table-wrap td { display: block; padding: 0; border: 0; }
+	.bk-scope .table-wrap td:first-child { font-weight: 700; }
+	.bk-scope .table-wrap td:nth-child(2) { font-size: 13.5px; color: var(--muted); }
+	.bk-scope .table-wrap td.amt { text-align: left; white-space: normal; margin-top: 5px; font-size: 16px; font-weight: 700; color: var(--accent); }
+	.bk-scope .table-wrap td.amt .sub { font-size: 13.5px; font-weight: 500; }
+	.bk-scope .table-wrap td .tag { display: inline-block; width: auto; margin: 0 6px 0 0; white-space: nowrap; }
+}
+
 
 /* ─── 요금 안내 모달 (바이온에서 더한 것) ──────────────────────────
  * 우리 쪽 주소(/analysis-service/booking/pricing?embed=1)의 **조각만** 받아 넣는다.

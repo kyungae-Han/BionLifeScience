@@ -4,6 +4,9 @@ import com.dev.BionLifeScienceWeb.util.FileNames;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -22,8 +25,10 @@ import com.dev.BionLifeScienceWeb.model.Client;
 import com.dev.BionLifeScienceWeb.repository.ClientRepository;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class ClientService {
 
@@ -174,20 +179,42 @@ public class ClientService {
         Client client = clientRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Client not found"));
 
-        // 파일 삭제 (물리 경로 기준)
-        if (client.getFileroad() != null && !client.getFileroad().isEmpty()) {
-            try {
-                // 실제 static 디렉토리 경로 계산
-                String projectRoot = new File("").getAbsolutePath();
-                String realPath = projectRoot + "/src/main/resources/static" + client.getFileroad();
-                File file = new File(realPath);
-                if (file.exists()) file.delete();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
+        deleteAttachment(client);
 
         clientRepository.delete(client);
     }
-	
+
+	/**
+	 * 문의와 함께 올라온 첨부를 지운다.
+	 *
+	 * 예전에는 `{실행경로}/src/main/resources/static` + fileroad 를 봤다.
+	 * 그 경로는 이클립스로 띄운 로컬에만 있다. 운영에서는 파일이 spring.upload.path
+	 * 아래에 있어 `file.exists()` 가 늘 거짓이었고, **DB 행만 사라지고 파일은 그대로 남았다**
+	 * (2026-12-01 확인). 스팸 봇이 올린 첨부도 지워지지 않고 쌓인다.
+	 *
+	 * 저장할 때 적어 둔 filepath 가 실제 경로다. 그것만 본다.
+	 */
+	private void deleteAttachment(Client client) {
+		String saved = client.getFilepath();
+		if (saved == null || saved.isBlank()) {
+			return;
+		}
+
+		try {
+			Path base = Paths.get(commonPath, "clientfiles").toAbsolutePath().normalize();
+			Path target = Paths.get(saved).toAbsolutePath().normalize();
+
+			// 업로드 폴더 밖은 건드리지 않는다. DB 값이 틀어져도 엉뚱한 파일을 지우지 않게
+			if (!target.startsWith(base)) {
+				log.warn("[고객문의] 첨부 경로가 업로드 폴더 밖이라 지우지 않는다. id={}", client.getId());
+				return;
+			}
+
+			Files.deleteIfExists(target);
+		} catch (IOException | RuntimeException e) {
+			// 파일을 못 지워도 문의 삭제는 진행한다. 남은 파일은 사람이 치운다
+			log.warn("[고객문의] 첨부를 지우지 못했다. id={}", client.getId(), e);
+		}
+	}
+
 }

@@ -26,8 +26,10 @@ server:
         name: SID
         http-only: true
         secure: true
-        # 다른 사이트에서 넘어온 요청에는 쿠키를 보내지 않는다 (CSRF 완화).
-        # 요즘 브라우저의 기본값과 같다 — 명시만 해 둔다
+        # ⚠️ 이 줄은 운영에 적용되지 않는다. WAR 를 외부 톰캣에 올리면
+        # 세션 쿠키는 톰캣이 만들기 때문에 server.servlet.session.* 을 읽지 않는다.
+        # 운영에 SameSite 를 걸려면 톰캣의 META-INF/context.xml 에
+        # CookieProcessor sameSiteCookies="lax" 를 넣어야 한다 (2026-12-01 확인).
         same-site: lax
   tomcat:
     max-http-form-post-size: 1000MB		 				
