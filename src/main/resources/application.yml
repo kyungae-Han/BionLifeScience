@@ -63,9 +63,6 @@ spring:
       poolName: HikariCP
       readOnly: false
       connectionTestQuery: SELECT 1
-  h2:
-    console:
-      enabled: true
   jpa:
     database-platform: org.hibernate.dialect.MariaDBDialect
     properties:
@@ -74,7 +71,8 @@ spring:
   servlet:
     multipart:
       max-file-size: 1000MB
-      max-request-size: -1
+      # -1(무제한) 이었다. 로그인 없이 열려 있는 고객문의로 거대한 요청을 밀어 넣을 수 있다
+      max-request-size: 1000MB
   mail:
     host: smtps.hiworks.com
     port: 465
@@ -95,6 +93,10 @@ spring:
   config:
     activate: 
       on-profile: prod
+  # 공통 영역에서 꺼 둔 것을 운영에서만 다시 켠다.
+  # 끈 채로 두면 요청마다 템플릿을 다시 해석해 느려진다 (2026-12-01)
+  thymeleaf:
+    cache: true
   datasource:
     driver-class-name: org.mariadb.jdbc.Driver
     url: jdbc:mariadb://localhost:3306/bionls?useUnicode=true&characterEncoding=utf8mb4&serverTimezone=Asia/Seoul
@@ -107,9 +109,6 @@ spring:
       poolName: HikariCP
       readOnly: false
       connectionTestQuery: SELECT 1
-  h2:
-    console:
-      enabled: true
   jpa:
     database-platform: org.hibernate.dialect.MariaDBDialect
     properties:
@@ -118,7 +117,8 @@ spring:
   servlet:
     multipart:
       max-file-size: 1000MB
-      max-request-size: -1
+      # -1(무제한) 이었다. 로그인 없이 열려 있는 고객문의로 거대한 요청을 밀어 넣을 수 있다
+      max-request-size: 1000MB
   mail:
     # 반드시 smtps (s 있음). smtp.hiworks.com 은 TLS_RSA_* 암호로만 붙는데
     # 그 계열은 최근 JDK 보안 패치에서 기본으로 꺼져 handshake_failure 가 난다.
