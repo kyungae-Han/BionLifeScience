@@ -71,6 +71,7 @@
 										<th class="hidden-phone"><i class="fa fa-question-circle"></i>
 											이름</th>
 										<th><i class="fa fa-bookmark"></i>주제</th>
+										<th class="hidden-phone"><i class="fa fa-clock-o"></i> 수신일시</th>
 										<th><i class=" fa fa-edit"></i> Status</th>
 										<th>삭제</th>
 									</tr>
@@ -83,6 +84,8 @@
                                         <td><a th:text="${client.name}"
                                           th:href="@{|/admin/clientDetail/${client.id}|}">고객이름</a></td>
                                         <td><a th:href="|tel:,${client.phone}|" th:text="${client.phone}">010-1234-1234</a> </td>
+                                        <td class="hidden-phone nowrap"
+                                            th:text="${client.joindate != null} ? ${#dates.format(client.joindate, 'yyyy-MM-dd HH:mm')} : ''">2026-12-01 15:10</td>
 										<th:block th:if="${client.contact == true}" class="hidden-phone">
 											<td><span class="label label-success label-mini">CHECK</span></td>
 										</th:block>
