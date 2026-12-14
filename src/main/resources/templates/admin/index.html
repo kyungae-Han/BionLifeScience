@@ -40,6 +40,8 @@
                                                     th:value="business">업체명 검색</option>
                                                 <option th:selected="${searchType == 'period'}" id="searchPeriod"
                                                     th:value="period">기간 별 검색</option>
+                                                <option th:selected="${searchType == 'spam'}" id="searchSpam"
+                                                    th:value="spam">스팸함 보기</option>
                                             </select>
                                         </div>
                                         <div class="form-group" id="textSearch">
@@ -86,12 +88,14 @@
                                         <td><a th:href="|tel:,${client.phone}|" th:text="${client.phone}">010-1234-1234</a> </td>
                                         <td class="hidden-phone nowrap"
                                             th:text="${client.joindate != null} ? ${#dates.format(client.joindate, 'yyyy-MM-dd HH:mm')} : ''">2026-12-01 15:10</td>
-										<th:block th:if="${client.contact == true}" class="hidden-phone">
-											<td><span class="label label-success label-mini">CHECK</span></td>
-										</th:block>
-										<th:block th:if="${client.contact == false}" class="hidden-phone">
-											<td><span class="label label-warning label-mini">DUE</span></td>
-										</th:block>
+										<td class="hidden-phone">
+											<span th:if="${client.spam}" class="label label-danger label-mini"
+												  th:title="${client.spamReason}">SPAM</span>
+											<span th:unless="${client.spam}"
+												  th:classappend="${client.contact} ? 'label-success' : 'label-warning'"
+												  class="label label-mini"
+												  th:text="${client.contact} ? 'CHECK' : 'DUE'">DUE</span>
+										</td>
 										<td class="hidden-phone">
                                             <button type="button"
 											          th:data-id="${client.id}"

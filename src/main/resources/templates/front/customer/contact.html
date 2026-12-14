@@ -20,6 +20,11 @@
 			</div>
 
 			<form action="/clientInsert" method="post" enctype="multipart/form-data" id="contactForm">
+							<div class="cf-hp" aria-hidden="true">
+								<label for="cf-homepage">홈페이지</label>
+								<input type="text" id="cf-homepage" name="homepage" tabindex="-1" autocomplete="off">
+							</div>
+							<input type="hidden" name="formToken" th:value="${formToken}">
 
 				<!-- 1. 연락받으실 곳 -->
 				<section class="cf-sect">
@@ -42,8 +47,12 @@
 							<input type="tel" id="template-contactform-phone" name="phone" class="cf-ctl" required="required">
 						</div>
 						<div class="cf-field cf-full">
-							<label for="template-contactform-country" th:text="#{contact.country}">국가명</label>
-							<input type="text" id="template-contactform-country" name="country" class="cf-ctl">
+							<label for="template-contactform-country"><span th:text="#{contact.country}">국가명</span> <span class="cf-req">*</span></label>
+							<select id="template-contactform-country" name="country" class="cf-ctl" required="required">
+								<option value="" th:text="#{contact.country.choose}">-- 선택 --</option>
+								<option th:each="c : ${@countries.options(#locale)}"
+								        th:value="${c.code}" th:text="${c.name}"></option>
+							</select>
 						</div>
 					</div>
 				</section>

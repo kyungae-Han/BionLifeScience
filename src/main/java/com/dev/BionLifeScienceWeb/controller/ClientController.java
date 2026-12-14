@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.dev.BionLifeScienceWeb.util.Countries;
+import com.dev.BionLifeScienceWeb.util.ClientIp;
+import com.dev.BionLifeScienceWeb.service.BotGuard;
 import com.dev.BionLifeScienceWeb.model.AllowedEmailTld;
 import com.dev.BionLifeScienceWeb.model.Client;
 import com.dev.BionLifeScienceWeb.model.CompanyEmail;
@@ -39,6 +42,8 @@ public class ClientController {
 	private final AllowedEmailTldRepository allowedEmailTldRepository;
 	private final AllowedEmailAddressRepository allowedEmailAddressRepository;
 	private final ClientService clientService;
+	private final BotGuard botGuard;
+	private final Countries countries;
 	private final EmailService emailService;
 
 	// 이메일 형식 검증 패턴
@@ -75,11 +80,20 @@ public class ClientController {
 	public void clientInsert(
 	        Client client,
 	        MultipartFile file,
+	        @RequestParam(name = "homepage", required = false) String homepage,
+	        @RequestParam(name = "formToken", required = false) String formToken,
 	        HttpServletRequest request,
 	        HttpServletResponse response
 	) throws IOException {
 
-		String clientIp = extractClientIp(request);
+		String clientIp = ClientIp.of(request);
+
+		// 봇이어도 여기서 막지 않는다. 형식 검증까지 똑같이 거치고 저장도 한다.
+		// 다른 점은 담당자 알림 메일을 보내지 않는 것뿐이다.
+		// 막아 버리면 어느 검증에 걸렸는지 봇에게 알려 주는 셈이고,
+		// 잘못 걸린 정상 고객의 문의가 사라진다.
+		String botReason = botGuard.check(request, homepage, formToken,
+				client.getName(), client.getCompany(), client.getSubject(), client.getComment());
 
 		// === 입력값 검증 ===
 
@@ -89,10 +103,20 @@ public class ClientController {
 		if (isBlank(client.getName()) || isBlank(client.getCompany())
 				|| isBlank(client.getEmail())
 				|| isBlank(client.getPhone()) || isBlank(client.getSubject())
-				|| isBlank(client.getComment())) {
+				|| isBlank(client.getComment()) || isBlank(client.getCountry())) {
 			writeAlert(response, "필수 항목을 모두 입력해 주세요.");
 			return;
 		}
+
+		// 국가는 화면에서 고르게 되어 있다. 두 글자 ISO 3166-1 코드만 받는다.
+		// 폼을 거치지 않고 아무 글자나 넣는 요청을 여기서 막는다
+		String countryCode = client.getCountry().trim().toUpperCase(java.util.Locale.ROOT);
+		if (!countries.isValid(countryCode)) {
+			log.warn("[보안] 국가코드가 올바르지 않다 - IP: {}, 값: {}", clientIp, client.getCountry());
+			writeAlert(response, "국가를 선택해 주세요.");
+			return;
+		}
+		client.setCountry(countryCode);
 
 		// 이메일 형식 검증
 		String emailTrimmed = client.getEmail().trim().toLowerCase();
@@ -156,7 +180,16 @@ public class ClientController {
 		}
 
 		// === 정상 처리 ===
-		log.info("[고객문의] 접수 - IP: {}, 이름: {}, 이메일: {}", clientIp, client.getName(), client.getEmail());
+		if (botReason == null) {
+			client.setSpamYn("N");
+			client.setSpamReason(null);
+			log.info("[고객문의] 접수 - IP: {}, 이름: {}, 이메일: {}", clientIp, client.getName(), client.getEmail());
+		} else {
+			client.setSpamYn("Y");
+			client.setSpamReason(botReason);
+			log.warn("[고객문의] 봇으로 판정 - 근거: {}, IP: {}, 이름: {}, 이메일: {}",
+					botReason, clientIp, client.getName(), client.getEmail());
+		}
 
 	    // 받는 사람은 저장보다 먼저 읽어 둔다. 저장이 깨졌을 때도 알려야 하기 때문이다.
 	    List<CompanyEmail> list = companyEmailRepository.findAll();
@@ -175,13 +208,19 @@ public class ClientController {
 	                clientIp, client.getName(), client.getCompany(), client.getEmail(),
 	                client.getPhone(), client.getSubject(), client.getComment(), e);
 
-	        sendInBackground(() -> emailService.sendClientFailureMail(to, client, e.getMessage()));
+	        if (botReason == null) {
+	            sendInBackground(() -> emailService.sendClientFailureMail(to, client, e.getMessage()));
+	        }
 
 	        writeAlert(response, "일시적인 오류로 문의가 접수되지 않았습니다. 잠시 후 다시 시도해 주세요.");
 	        return;
 	    }
 
-	    sendInBackground(() -> emailService.sendClientMail(to, client));
+	    // 봇이면 메일을 보내지 않는다. 화면 응답은 사람과 똑같이 돌려줘서
+	    // 걸렀다는 사실을 알려 주지 않는다 (알려 주면 통과 조합을 찾아낸다)
+	    if (botReason == null) {
+	        sendInBackground(() -> emailService.sendClientMail(to, client));
+	    }
 
 	    response.setContentType("text/html; charset=UTF-8");
 	    response.getWriter().write("""
@@ -211,16 +250,6 @@ public class ClientController {
 		executorService.shutdown();
 	}
 
-	private String extractClientIp(HttpServletRequest request) {
-		String[] headerNames = {"X-Forwarded-For", "X-Real-IP", "Proxy-Client-IP", "WL-Proxy-Client-IP"};
-		for (String header : headerNames) {
-			String ip = request.getHeader(header);
-			if (ip != null && !ip.isEmpty() && !"unknown".equalsIgnoreCase(ip)) {
-				return ip.split(",")[0].trim();
-			}
-		}
-		return request.getRemoteAddr();
-	}
 
 	private boolean isBlank(String value) {
 		return value == null || value.trim().isEmpty();

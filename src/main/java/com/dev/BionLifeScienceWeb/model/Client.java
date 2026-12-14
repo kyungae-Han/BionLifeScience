@@ -11,6 +11,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.Data;
 
 @Entity
@@ -68,9 +69,18 @@ public class Client {
 	
 	@Column(name="CLIENT_FILE_ROAD")
 	private String fileroad;
-	
-		
-	
+
+	@Column(name="CLIENT_SPAM_YN", nullable=false, length=1)
+	private String spamYn = "N";
+
+	@Column(name="CLIENT_SPAM_REASON", length=100)
+	private String spamReason;
+
+	@Transient
+	public boolean isSpam() {
+		return "Y".equals(spamYn);
+	}
+
 }
 
 

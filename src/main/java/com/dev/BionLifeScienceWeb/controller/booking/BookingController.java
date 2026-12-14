@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.dev.BionLifeScienceWeb.util.ClientIp;
 import com.dev.BionLifeScienceWeb.dto.booking.BookingForm;
 import com.dev.BionLifeScienceWeb.dto.booking.DaySlots;
 import com.dev.BionLifeScienceWeb.dto.booking.PriceBreakdown;
@@ -150,7 +151,7 @@ public class BookingController {
 	@ResponseBody
 	public ResponseEntity<?> sendCode(@RequestParam String email, HttpServletRequest request) {
 		try {
-			verificationService.sendCode(email, clientIp(request));
+			verificationService.sendCode(email, ClientIp.of(request));
 			return ResponseEntity.ok(Map.of("ok", true,
 					"message", "인증번호를 보냈습니다. 메일함을 확인해 주세요."));
 		} catch (BookingException e) {
@@ -212,7 +213,7 @@ public class BookingController {
 	public String submit(@ModelAttribute("bookingForm") BookingForm form,
 			HttpServletRequest request, RedirectAttributes redirect) {
 		try {
-			Long id = bookingService.receive(form, clientIp(request));
+			Long id = bookingService.receive(form, ClientIp.of(request));
 			String no = bookingRepository.findById(id).map(AnalysisBooking::getBookingNo).orElse("");
 			return "redirect:/analysis-service/booking/done?no=" + no;
 
@@ -236,20 +237,4 @@ public class BookingController {
 		return SlotKind.values();
 	}
 
-	/**
-	 * 발송 폭주 차단이 세는 주소. 프록시(nginx)를 거치므로 전달 헤더를 먼저 본다.
-	 * RateLimitInterceptor 와 같은 순서다.
-	 */
-	private String clientIp(HttpServletRequest request) {
-		String[] headers = { "X-Forwarded-For", "X-Real-IP", "Proxy-Client-IP", "WL-Proxy-Client-IP" };
-		for (String header : headers) {
-			String value = request.getHeader(header);
-			if (value != null && !value.isEmpty() && !"unknown".equalsIgnoreCase(value)) {
-				String first = value.split(",")[0].trim();
-				return first.length() > 45 ? first.substring(0, 45) : first;
-			}
-		}
-		String remote = request.getRemoteAddr();
-		return remote == null || remote.length() <= 45 ? remote : remote.substring(0, 45);
-	}
 }

@@ -6,12 +6,15 @@ import java.nio.charset.StandardCharsets;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailSendException;
 import org.springframework.stereotype.Service;
+import com.dev.BionLifeScienceWeb.util.Countries;
 import com.dev.BionLifeScienceWeb.model.Client;
 
 @Service
 public class EmailService {
 
     private final EmailSendService emailSendService;
+
+    private final Countries countries;
     
     @Value("${spring.upload.env}")
     private String env;
@@ -19,8 +22,9 @@ public class EmailService {
     @Value("${spring.upload.path}")
     private String commonPath;
 
-    public EmailService(EmailSendService emailSendService) {
+    public EmailService(EmailSendService emailSendService, Countries countries) {
         this.emailSendService = emailSendService;
+        this.countries = countries;
     }
 
     public void sendEmail(String[] to, String subject, String message, String replyTo)
@@ -130,7 +134,7 @@ public class EmailService {
                 safe(client.getCompany()),
                 safe(client.getEmail()),
                 safe(client.getPhone()),
-                safe(client.getCountry()),
+                countries.display(client.getCountry(), java.util.Locale.KOREAN),
                 safe(client.getTopic()),
                 safe(client.getSubject()),
                 safe(client.getFiledate()),

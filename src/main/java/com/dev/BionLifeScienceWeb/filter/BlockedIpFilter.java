@@ -1,5 +1,6 @@
 package com.dev.BionLifeScienceWeb.filter;
 
+import com.dev.BionLifeScienceWeb.util.ClientIp;
 import java.io.IOException;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -45,7 +46,7 @@ public class BlockedIpFilter implements Filter {
         String path = httpRequest.getRequestURI();
 
         if (PROTECTED_PATHS.contains(path)) {
-            String clientIp = extractClientIp(httpRequest);
+            String clientIp = ClientIp.of(httpRequest);
 
             if (blockedIps.contains(clientIp)) {
                 log.warn("[IP 차단] 차단된 IP 접근 시도: {} -> {}", clientIp, path);
@@ -65,26 +66,6 @@ public class BlockedIpFilter implements Filter {
         chain.doFilter(request, response);
     }
 
-    /**
-     * 클라이언트 실제 IP 추출 (프록시/로드밸런서 환경 대응)
-     */
-    private String extractClientIp(HttpServletRequest request) {
-        String[] headerNames = {
-            "X-Forwarded-For",
-            "X-Real-IP",
-            "Proxy-Client-IP",
-            "WL-Proxy-Client-IP"
-        };
-
-        for (String header : headerNames) {
-            String ip = request.getHeader(header);
-            if (ip != null && !ip.isEmpty() && !"unknown".equalsIgnoreCase(ip)) {
-                // X-Forwarded-For는 쉼표로 구분된 IP 목록일 수 있음 (첫 번째가 원본)
-                return ip.split(",")[0].trim();
-            }
-        }
-        return request.getRemoteAddr();
-    }
 
     /** 런타임에 IP 차단 추가 */
     public void blockIp(String ip) {

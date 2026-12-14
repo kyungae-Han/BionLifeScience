@@ -30,4 +30,6 @@ public interface ClientRepository extends JpaRepository<Client, Long>{
 	Page<Client> findAllByJoindateGreaterThan(Pageable pageable,Date date);
 	
 	Page<Client> findAllByJoindateBetween(Pageable pageable, Date startDate, Date endDate);
+
+	Page<Client> findAllBySpamYnOrderByJoindateDesc(Pageable pageable, String spamYn);
 }

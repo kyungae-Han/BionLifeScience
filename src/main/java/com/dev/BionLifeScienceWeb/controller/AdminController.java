@@ -152,6 +152,8 @@ public class AdminController {
 			}
 		}else if("business".equals(searchType)) {
 			clients = clientRepository.findAllByCompanyOrderByJoindateDesc(pageable, businessWord);
+		}else if("spam".equals(searchType)) {
+			clients = clientRepository.findAllBySpamYnOrderByJoindateDesc(pageable, "Y");
 		}else if("period".equals(searchType)) {
 			clients = clientService.findByDate(pageable, startDate, endDate);
 		}else {
