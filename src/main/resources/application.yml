@@ -140,4 +140,6 @@ spring:
   upload.env: prod
 
 
-    
+bion:
+  thymeleaf:
+    cache-ttl-ms: 60000
