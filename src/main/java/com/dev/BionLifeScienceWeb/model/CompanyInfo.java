@@ -47,4 +47,13 @@ public class CompanyInfo {
 	@Column(name="COMPANY_ABOUT_BANNER_EN")
 	private String aboutBannerEn;
 	
+	@Column(name="COMPANY_HEADER_LOGO")
+	private String headerLogo;
+
+	@Column(name="COMPANY_HEADER_LOGO_MOBILE")
+	private String headerLogoMobile;
+
+	@Column(name="COMPANY_FOOTER_LOGO")
+	private String footerLogo;
+
 }

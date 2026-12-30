@@ -207,3 +207,55 @@ function aboutBannerClear(english){
 		alert('치우지 못했습니다.');
 	});
 }
+
+function siteLogoUpload(){
+	var ids = ['headerLogoFile', 'headerLogoMobileFile', 'footerLogoFile'];
+	var fd = new FormData();
+	var picked = 0;
+
+	ids.forEach(function(id){
+		var el = document.getElementById(id);
+		if(el && el.files && el.files.length > 0){
+			fd.append(id, el.files[0]);
+			picked++;
+		}
+	});
+
+	if(picked === 0){
+		alert('올릴 그림을 고른 뒤 저장을 눌러 주세요.');
+		return;
+	}
+
+	$.ajax({
+		cache: false,
+		url: '/admin/siteLogoUpload',
+		type: 'POST',
+		data: fd,
+		processData: false,
+		contentType: false
+	}).done(function(fragment){
+		$('#siteLogoForm').replaceWith(fragment);
+		alert('로고를 올렸습니다.');
+	}).fail(function(xhr){
+		alert('올리지 못했습니다. ' + (xhr.responseText || '').slice(0, 200));
+	});
+}
+
+function siteLogoClear(slot){
+	var name = slot === 'headerLogoMobile' ? '모바일 헤더 로고'
+	         : slot === 'footerLogo' ? '푸터 로고'
+	         : 'PC 헤더 로고';
+
+	if(!confirm(name + ' 를 치울까요? 올리기 전 그림으로 돌아갑니다.')) return;
+
+	$.ajax({
+		cache: false,
+		url: '/admin/siteLogoClear',
+		type: 'POST',
+		data: { slot: slot }
+	}).done(function(fragment){
+		$('#siteLogoForm').replaceWith(fragment);
+	}).fail(function(){
+		alert('치우지 못했습니다.');
+	});
+}

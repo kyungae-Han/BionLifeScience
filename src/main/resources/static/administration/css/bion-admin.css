@@ -411,6 +411,12 @@ select.form-control[size] {
 	line-height: 1.6;
 }
 
+#emailDelSelect,
+#tldDelSelect,
+#allowedEmailDelSelect {
+	min-height: 100px;
+}
+
 select.form-control[multiple] option {
 	padding: 5px 9px;
 	border-radius: 4px;
@@ -1356,6 +1362,11 @@ ul.sidebar-menu > li:first-child { margin-top: 25px; }
   max-width: 100%;
   max-height: 180px;
   border-radius: 4px;
+}
+
+#main-content .about-banner-preview.is-dark {
+  background: #00344f;
+  border-color: #00344f;
 }
 
 /* 아직 안 올린 상태. 무엇이 대신 나가는지 적어 둔다 */

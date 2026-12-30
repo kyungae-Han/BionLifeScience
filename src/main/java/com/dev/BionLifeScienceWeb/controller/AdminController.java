@@ -840,6 +840,30 @@ public class AdminController {
 		return "admin/siteManager :: #aboutBannerForm";
 	}
 
+	@PostMapping("/siteLogoUpload")
+	public String siteLogoUpload(
+			@RequestParam(required = false) MultipartFile headerLogoFile,
+			@RequestParam(required = false) MultipartFile headerLogoMobileFile,
+			@RequestParam(required = false) MultipartFile footerLogoFile,
+			Model model
+			) {
+		companyInfoService.saveSiteLogo(headerLogoFile, headerLogoMobileFile, footerLogoFile);
+		model.addAttribute("company", companyInfoRepository.findById(1L).orElseGet(CompanyInfo::new));
+		model.addAttribute("siteLogo", companyInfoService.resolveSiteLogo());
+		return "admin/siteManager :: #siteLogoForm";
+	}
+
+	@PostMapping("/siteLogoClear")
+	public String siteLogoClear(
+			@RequestParam String slot,
+			Model model
+			) {
+		companyInfoService.clearSiteLogo(slot);
+		model.addAttribute("company", companyInfoRepository.findById(1L).orElseGet(CompanyInfo::new));
+		model.addAttribute("siteLogo", companyInfoService.resolveSiteLogo());
+		return "admin/siteManager :: #siteLogoForm";
+	}
+
 	//******************************회사 이메일관리
 	@PostMapping("/emailInsert")
 	public String emailInsert(@RequestParam("email") String email, Model model) {

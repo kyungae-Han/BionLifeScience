@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.dev.BionLifeScienceWeb.dto.SiteLogoDTO;
 import com.dev.BionLifeScienceWeb.model.CompanyInfo;
 import com.dev.BionLifeScienceWeb.repository.CompanyInfoRepository;
 
@@ -28,7 +29,11 @@ public class CompanyInfoService {
 	private String uploadPath;
 
 	/** 저장한 파일을 내보내는 주소. WebConfig 의 /upload/** 리소스 핸들러와 짝이다 */
-	private static final String UPLOAD_URL_PREFIX = "/upload/company/about";
+	private static final String UPLOAD_URL_PREFIX = "/upload/company";
+
+	private static final String DEFAULT_HEADER_LOGO = "/front/image/logo/logo_one.png";
+	private static final String DEFAULT_HEADER_LOGO_MOBILE = "/front/image/logo/logo_two.png";
+	private static final String DEFAULT_FOOTER_LOGO = "/front/image/logo/bion-logo-white.png";
 
 	public void changeCompanyInfo(CompanyInfo companyInfo) {
 		if (companyInfoRepository.findById(1L).isPresent()) {
@@ -70,10 +75,10 @@ public class CompanyInfoService {
 		CompanyInfo info = companyInfoRepository.findById(1L).orElseGet(CompanyInfo::new);
 
 		if (koFile != null && !koFile.isEmpty()) {
-			info.setAboutBanner(store(koFile));
+			info.setAboutBanner(store(koFile, "about"));
 		}
 		if (enFile != null && !enFile.isEmpty()) {
-			info.setAboutBannerEn(store(enFile));
+			info.setAboutBannerEn(store(enFile, "about"));
 		}
 		companyInfoRepository.save(info);
 	}
@@ -90,12 +95,56 @@ public class CompanyInfoService {
 		});
 	}
 
+	public void saveSiteLogo(MultipartFile pcFile, MultipartFile mobileFile, MultipartFile footerFile) {
+		CompanyInfo info = companyInfoRepository.findById(1L).orElseGet(CompanyInfo::new);
+
+		if (pcFile != null && !pcFile.isEmpty()) {
+			info.setHeaderLogo(store(pcFile, "logo"));
+		}
+		if (mobileFile != null && !mobileFile.isEmpty()) {
+			info.setHeaderLogoMobile(store(mobileFile, "logo"));
+		}
+		if (footerFile != null && !footerFile.isEmpty()) {
+			info.setFooterLogo(store(footerFile, "logo"));
+		}
+		companyInfoRepository.save(info);
+	}
+
+	public void clearSiteLogo(String slot) {
+		companyInfoRepository.findById(1L).ifPresent(s -> {
+			switch (slot) {
+				case "headerLogo" -> s.setHeaderLogo(null);
+				case "headerLogoMobile" -> s.setHeaderLogoMobile(null);
+				case "footerLogo" -> s.setFooterLogo(null);
+				default -> throw new IllegalArgumentException("알 수 없는 로고 자리입니다. slot=" + slot);
+			}
+			companyInfoRepository.save(s);
+		});
+	}
+
+	public SiteLogoDTO resolveSiteLogo() {
+		CompanyInfo info = companyInfoRepository.findById(1L).orElse(null);
+
+		String pc = (info == null) ? null : info.getHeaderLogo();
+		String mobile = (info == null) ? null : info.getHeaderLogoMobile();
+		String footer = (info == null) ? null : info.getFooterLogo();
+
+		return new SiteLogoDTO(
+				hasText(pc) ? pc : DEFAULT_HEADER_LOGO,
+				hasText(mobile) ? mobile : (hasText(pc) ? pc : DEFAULT_HEADER_LOGO_MOBILE),
+				hasText(footer) ? footer : (hasText(pc) ? pc : DEFAULT_FOOTER_LOGO));
+	}
+
+	private static boolean hasText(String value) {
+		return value != null && !value.isBlank();
+	}
+
 	/**
 	 * 파일을 업로드 폴더에 저장하고 화면에서 쓸 주소를 돌려준다.
 	 * 저장 위치는 PageContentAdminService 의 비주얼 이미지와 같은 방식이다
 	 * (업로드 폴더 / 갈래 / 날짜 / 임의이름.확장자).
 	 */
-	private String store(MultipartFile file) {
+	private String store(MultipartFile file, String category) {
 		String originalName = file.getOriginalFilename();
 		if (originalName == null || originalName.isBlank()) {
 			throw new IllegalArgumentException("파일 이름이 올바르지 않습니다.");
@@ -104,16 +153,16 @@ public class CompanyInfoService {
 		String lower = originalName.toLowerCase();
 		if (!(lower.endsWith(".jpg") || lower.endsWith(".jpeg")
 				|| lower.endsWith(".png") || lower.endsWith(".webp"))) {
-			throw new IllegalArgumentException("배너는 jpg, jpeg, png, webp 만 올릴 수 있습니다.");
+			throw new IllegalArgumentException("jpg, jpeg, png, webp 만 올릴 수 있습니다.");
 		}
 
 		String datePath = LocalDate.now().toString();
 		Path dirPath = Paths.get(uploadPath).toAbsolutePath().normalize()
-				.resolve("company").resolve("about").resolve(datePath);
+				.resolve("company").resolve(category).resolve(datePath);
 
 		File dir = dirPath.toFile();
 		if (!dir.exists() && !dir.mkdirs()) {
-			throw new IllegalStateException("배너 업로드 폴더를 만들지 못했습니다. path=" + dir.getAbsolutePath());
+			throw new IllegalStateException("업로드 폴더를 만들지 못했습니다. path=" + dir.getAbsolutePath());
 		}
 
 		String ext = originalName.substring(originalName.lastIndexOf("."));
@@ -123,9 +172,9 @@ public class CompanyInfoService {
 		try {
 			file.transferTo(dest);
 		} catch (IOException e) {
-			throw new IllegalStateException("배너를 저장하지 못했습니다. path=" + dest.getAbsolutePath(), e);
+			throw new IllegalStateException("파일을 저장하지 못했습니다. path=" + dest.getAbsolutePath(), e);
 		}
 
-		return UPLOAD_URL_PREFIX + "/" + datePath + "/" + savedName;
+		return UPLOAD_URL_PREFIX + "/" + category + "/" + datePath + "/" + savedName;
 	}
 }

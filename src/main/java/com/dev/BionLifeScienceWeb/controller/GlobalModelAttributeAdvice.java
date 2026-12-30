@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import com.dev.BionLifeScienceWeb.dto.MenuDTO;
+import com.dev.BionLifeScienceWeb.dto.SiteLogoDTO;
 import com.dev.BionLifeScienceWeb.repository.brand.BrandBigSortRepository;
 import com.dev.BionLifeScienceWeb.repository.brand.BrandMiddleSortRepository;
 import com.dev.BionLifeScienceWeb.repository.brand.BrandProductRepository;
@@ -13,6 +14,7 @@ import com.dev.BionLifeScienceWeb.repository.product.BigSortRepository;
 import com.dev.BionLifeScienceWeb.repository.product.MiddleSortRepository;
 import com.dev.BionLifeScienceWeb.repository.product.ProductRepository;
 import com.dev.BionLifeScienceWeb.repository.product.SmallSortRepository;
+import com.dev.BionLifeScienceWeb.service.CompanyInfoService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -34,6 +36,7 @@ public class GlobalModelAttributeAdvice {
 	private final BrandMiddleSortRepository brandMiddleSortRepository;
 	private final BrandSmallSortRepository brandSmallSortRepository;
 	private final BrandProductRepository brandProductRepository;
+	private final CompanyInfoService companyInfoService;
 	
 	@ModelAttribute("menuList")
 	public MenuDTO menuList(MenuDTO menuDto) {
@@ -49,5 +52,10 @@ public class GlobalModelAttributeAdvice {
 		menuDto.setBrandSmallSortList(brandSmallSortRepository.findAllByOrderByBrandSmallSortIndexAsc());
 		menuDto.setBrandProductList(brandProductRepository.findAllByOrderByBrandProductIndexAsc());
 		return menuDto;
+	}
+
+	@ModelAttribute("siteLogo")
+	public SiteLogoDTO siteLogo() {
+		return companyInfoService.resolveSiteLogo();
 	}
 }
