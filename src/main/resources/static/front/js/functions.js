@@ -2107,7 +2107,7 @@ window.scwEvents = window.scwEvents || {};
 
 		onReady: function(){
 
-			window.addEventListener("load", function () {
+			(function initHeaderScrollState() {
 			    const header = document.querySelector("#header.full-header") 
 			                || document.querySelector("#header");
 
@@ -2138,13 +2138,15 @@ window.scwEvents = window.scwEvents || {};
 			      }
 			    }
 
-			    ["scroll", "touchmove", "wheel", "resize"].forEach((evt) => {
+			    ["scroll", "touchmove", "wheel", "resize", "pageshow", "load"].forEach((evt) => {
 			      window.addEventListener(evt, checkScroll, { passive: true });
 			    });
 
 			    // 초기 상태 반영
 			    checkScroll();
-			  });
+			    requestAnimationFrame(checkScroll);
+			    setTimeout(checkScroll, 300);
+			  })();
 
 		},
 
