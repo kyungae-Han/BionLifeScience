@@ -68,6 +68,9 @@ public class Banner {
 	@Column(name = "BANNER_USE_YN")
 	private Boolean useYn = Boolean.TRUE;
 
+	@Column(name = "BANNER_DURATION")
+	private Integer duration;
+
 	/**
 	 * 오늘 메인에 내보낼 배너인지.
 	 *

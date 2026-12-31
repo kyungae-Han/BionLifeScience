@@ -182,6 +182,7 @@ public class BannerService {
 	    existing.setSubjectEn(banner.getSubjectEn());
 	    existing.setContentEn(banner.getContentEn());
 	    existing.setLinkUrl(banner.getLinkUrl());
+	    existing.setDuration(banner.getDuration());
 
 	    // 수정 화면에서 정렬순서를 비우면 원래 번호를 그대로 둔다.
 	    // 여기서 null 을 넣으면 등록 때와 같은 이유로 저장이 깨진다.

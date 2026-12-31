@@ -21,15 +21,16 @@
   
 	<!--메인배너-->
   <section id="slider" class="slider-element slider-parallax swiper_wrapper vh-75"
-           data-autoplay="5000" data-speed="900" data-loop="true"
-           data-settings='{"autoplay":{"delay":5000,"disableOnInteraction":false}}'>
+           data-autoplay="8000" data-speed="900" data-loop="true"
+           data-settings='{"autoplay":{"delay":8000,"disableOnInteraction":false}}'>
   <div class="slider-inner">
 
     <div class="swiper-container swiper-parent">
       <div class="swiper-wrapper" th:if="${ba != null}">
 
         <!-- 슬라이드 시작 -->
-        <div class="swiper-slide" th:each="b : ${ba}">
+        <div class="swiper-slide" th:each="b : ${ba}"
+             th:attr="data-swiper-autoplay=${b.duration != null ? b.duration * 1000 : null}">
         
          <!-- 링크 있을 때만 전체 클릭 오버레이 -->
 		  <a class="banner-link-overlay"
